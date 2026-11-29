@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BOSS_AI, COLORS, DEPTH, PLAYER, VIEW } from '../config/GameConfig';
 import { ANIM } from '../data/Animations';
+import { WORLD_ONE_LAYOUT } from '../data/WorldOneLayout';
 import { Enemy, type EnemySpawn } from '../entities/Enemy';
 import { Player, type PlayerInput } from '../entities/Player';
 import { Hud } from '../ui/Hud';
@@ -38,6 +39,7 @@ const PLATFORMS: readonly PlatformDef[] = [
   { x: 690, surface: 190, width: 112 },
   { x: 940, surface: 218, width: 112 },
   { x: 1120, surface: 190, width: 112 },
+  ...WORLD_ONE_LAYOUT.branchPlatforms,
 ];
 
 const ENEMIES: readonly EnemySpawn[] = [
@@ -94,6 +96,7 @@ export class GameScene extends Phaser.Scene {
     this.createPlatforms();
     this.createGroundDetails();
     this.createCryptProps();
+    this.createWorldOneLandmarks();
     this.createBossArena();
 
     this.player = new Player(this, SPAWN_POINT.x, SPAWN_POINT.y);
@@ -524,6 +527,60 @@ export class GameScene extends Phaser.Scene {
     };
     createTorch(176, 126);
     createTorch(414, 104);
+  }
+
+  /**
+   * Branche verticale optionnelle menant à la Chapelle Scellée.
+   * Les surfaces de collision sont déclarées dans WorldOneLayout et dessinées
+   * par createPlatforms ; cette méthode ne crée que l'habillage du lieu.
+   */
+  private createWorldOneLandmarks(): void {
+    const { chapelCenterX, chapelFloorY } = WORLD_ONE_LAYOUT.landmarks;
+    const left = chapelCenterX - 58;
+    const right = chapelCenterX + 58;
+    const top = chapelFloorY - 42;
+    const stone = this.add.graphics().setDepth(DEPTH.prop + 0.35);
+
+    // Fond de chapelle et murs latéraux brisés.
+    stone.fillStyle(0x17141c, 0.92);
+    stone.fillRect(left + 12, top + 12, right - left - 24, 30);
+    stone.fillStyle(0x39313a, 1);
+    stone.fillRect(left, top + 8, 12, 34);
+    stone.fillRect(right - 12, top + 18, 12, 24);
+    stone.fillStyle(0x75636a, 0.85);
+    stone.fillRect(left + 2, top + 8, 8, 2);
+    stone.fillRect(right - 10, top + 18, 8, 2);
+
+    // Arc gothique incomplet : silhouette lisible sans fermer le passage.
+    stone.lineStyle(4, 0x302832, 1);
+    stone.beginPath();
+    stone.moveTo(left + 12, top + 16);
+    stone.lineTo(left + 24, top + 2);
+    stone.lineTo(chapelCenterX, top - 5);
+    stone.lineTo(right - 24, top + 2);
+    stone.lineTo(right - 12, top + 16);
+    stone.strokePath();
+    stone.lineStyle(1, 0x82716d, 0.8);
+    stone.lineBetween(left + 15, top + 15, left + 25, top + 4);
+    stone.lineBetween(right - 25, top + 4, right - 15, top + 15);
+
+    // Petit autel muet : point d'intérêt visuel, pas encore un autel de progression.
+    stone.fillStyle(0x211b24, 1);
+    stone.fillRect(chapelCenterX - 17, chapelFloorY - 12, 34, 12);
+    stone.fillStyle(0x74616a, 1);
+    stone.fillRect(chapelCenterX - 20, chapelFloorY - 15, 40, 3);
+    stone.fillStyle(0x9a493d, 0.9);
+    stone.fillRect(chapelCenterX - 2, chapelFloorY - 25, 4, 10);
+    stone.fillStyle(0xe0a15d, 0.8);
+    stone.fillRect(chapelCenterX - 1, chapelFloorY - 29, 2, 4);
+
+    this.add.text(chapelCenterX, top - 13, 'CHAPELLE SCELLÉE', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '6px',
+      color: '#b9a69a',
+      stroke: '#17141c',
+      strokeThickness: 2,
+    }).setOrigin(0.5).setDepth(DEPTH.prop + 0.5);
   }
 
   private createBossArena(): void {
