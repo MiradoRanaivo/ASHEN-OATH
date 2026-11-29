@@ -194,33 +194,22 @@ export const canEnterRoom = (roomId: string, progress: WorldProgress): boolean =
 };
 
 /** La victoire déverrouille l'autel ; son activation reste une action du joueur. */
-export const recordBossVictory = (progress: WorldProgress, world: WorldId): WorldProgress => ({
-  ...progress,
-  defeatedBosses: progress.defeatedBosses.includes(world)
-    ? progress.defeatedBosses
-    : [...progress.defeatedBosses, world],
-});
-
-export const activateWorldAltar = (progress: WorldProgress, world: WorldId): WorldProgress => {
-  if (!hasDefeatedBoss(progress, world)) return progress;
-  return {
-    ...progress,
-    activatedAltars: progress.activatedAltars.includes(world)
-      ? progress.activatedAltars
-      : [...progress.activatedAltars, world],
-  };
+export const recordBossVictory = (progress: WorldProgress, world: WorldId): WorldProgress => {
+  if (progress.defeatedBosses.includes(world)) return progress;
+  return { ...progress, defeatedBosses: [...progress.defeatedBosses, world] };
 };
 
-export const discoverPassage = (progress: WorldProgress, passageId: string): WorldProgress => ({
-  ...progress,
-  discoveredPassages: progress.discoveredPassages.includes(passageId)
-    ? progress.discoveredPassages
-    : [...progress.discoveredPassages, passageId],
-});
+export const activateWorldAltar = (progress: WorldProgress, world: WorldId): WorldProgress => {
+  if (!hasDefeatedBoss(progress, world) || progress.activatedAltars.includes(world)) return progress;
+  return { ...progress, activatedAltars: [...progress.activatedAltars, world] };
+};
 
-export const visitWorldRoom = (progress: WorldProgress, roomId: string): WorldProgress => ({
-  ...progress,
-  visitedRooms: progress.visitedRooms.includes(roomId)
-    ? progress.visitedRooms
-    : [...progress.visitedRooms, roomId],
-});
+export const discoverPassage = (progress: WorldProgress, passageId: string): WorldProgress => {
+  if (progress.discoveredPassages.includes(passageId)) return progress;
+  return { ...progress, discoveredPassages: [...progress.discoveredPassages, passageId] };
+};
+
+export const visitWorldRoom = (progress: WorldProgress, roomId: string): WorldProgress => {
+  if (progress.visitedRooms.includes(roomId)) return progress;
+  return { ...progress, visitedRooms: [...progress.visitedRooms, roomId] };
+};
