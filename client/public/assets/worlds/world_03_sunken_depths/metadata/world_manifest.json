@@ -1,0 +1,32 @@
+{
+  "worldId": "world_03_sunken_depths",
+  "name": "The Sunken Depths",
+  "bossId": "BOSS_03_THE_FALLEN_WARDEN",
+  "arenaLandmark": "Geôle Royale du Puits Souterrain",
+  "scrollFactors": {
+    "far": 0.15,
+    "middle": 0.42,
+    "near": 0.75,
+    "gameplay": 1
+  },
+  "palette": {
+    "outline": "#070408",
+    "skyTop": "#0C0710",
+    "skyBottom": "#260E18",
+    "farSilhouette": "#160B17",
+    "midSilhouette": "#261121",
+    "nearSilhouette": "#11070F",
+    "stoneDark": "#17121A",
+    "stoneMid": "#2D2133",
+    "stoneLight": "#4B3752",
+    "stoneHighlight": "#6E5378",
+    "earthDark": "#1F0C0A",
+    "earthMid": "#3B1510",
+    "surfaceAccent": "#991B1B",
+    "surfaceGlow": "#F97316",
+    "hazardDark": "#7F1D1D",
+    "hazardBright": "#FACC15",
+    "foliageDark": "#3B0764",
+    "foliageLight": "#9333EA"
+  }
+}

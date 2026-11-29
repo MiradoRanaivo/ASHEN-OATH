@@ -1,0 +1,162 @@
+{
+  "game": "ASHEN OATH",
+  "bossId": "BOSS_04_THE_ABYSSAL_DEVOURER",
+  "bossCode": "BOSS 04",
+  "name": "The Abyssal Devourer",
+  "tier": "Large Boss",
+  "pixelArtSpec": {
+    "antiAliasing": false,
+    "transparentBackground": true,
+    "nativeGrid": "128x128",
+    "exportedFrameSize": "256x256"
+  },
+  "spriteSheets": {
+    "idle": {
+      "file": "idle.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 8,
+      "loop": true,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 64,
+        "offsetY": 64,
+        "width": 128,
+        "height": 172
+      },
+      "animationTitle": "Ravenous Maw"
+    },
+    "movement": {
+      "file": "movement.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 9,
+      "loop": true,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 64,
+        "offsetY": 64,
+        "width": 128,
+        "height": 172
+      },
+      "animationTitle": "Predator Stalk"
+    },
+    "attack_01": {
+      "file": "attack_01.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 64,
+        "offsetY": 64,
+        "width": 128,
+        "height": 172
+      },
+      "animationTitle": "Abyssal Rending Claw"
+    },
+    "attack_02": {
+      "file": "attack_02.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 64,
+        "offsetY": 64,
+        "width": 128,
+        "height": 172
+      },
+      "animationTitle": "Twin-Jaw Lunge"
+    },
+    "special_attack": {
+      "file": "special_attack.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 11,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 64,
+        "offsetY": 64,
+        "width": 128,
+        "height": 172
+      },
+      "animationTitle": "Void Singularity"
+    },
+    "damage": {
+      "file": "damage.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 4,
+      "rows": 1,
+      "columns": 4,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 64,
+        "offsetY": 64,
+        "width": 128,
+        "height": 172
+      },
+      "animationTitle": "Carapace Crack"
+    },
+    "death": {
+      "file": "death.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 9,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 64,
+        "offsetY": 64,
+        "width": 128,
+        "height": 172
+      },
+      "animationTitle": "Abyssal Implosion"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "frameWidth": 128,
+  "frameHeight": 128,
+  "modules": [
+    "gothic_arch",
+    "broken_pillar",
+    "ancient_statue_altar",
+    "ruined_gate"
+  ]
+}

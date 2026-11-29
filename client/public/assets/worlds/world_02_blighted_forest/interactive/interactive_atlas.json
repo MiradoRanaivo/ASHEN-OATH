@@ -1,0 +1,35 @@
+{
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "rows": {
+    "0": [
+      "chest_closed",
+      "chest_open",
+      "chest_destroyed",
+      "crate_idle",
+      "crate_damaged",
+      "crate_destroyed"
+    ],
+    "1": [
+      "lever_idle",
+      "lever_active",
+      "shrine_unlit",
+      "shrine_lit_1",
+      "shrine_lit_2",
+      "shrine_lit_3"
+    ],
+    "2": [
+      "spikes_retracted",
+      "spikes_active",
+      "breakable_wall_intact",
+      "breakable_wall_cracked",
+      "breakable_wall_broken"
+    ],
+    "3": [
+      "door_closed",
+      "door_open",
+      "moving_platform_1",
+      "moving_platform_2"
+    ]
+  }
+}
