@@ -18,6 +18,8 @@ interface PlatformDef {
   readonly x: number;
   readonly surface: number;
   readonly width: number;
+  /** Profondeur du massif rocheux sous la corniche, sans pilier jusqu'au sol. */
+  readonly supportHeight?: number;
 }
 
 const PLATFORM_HEIGHT = 16;
@@ -35,16 +37,13 @@ const REGIONS = [
 ] as const;
 
 /**
- * Parcours de plateformes du Monde 1.
- * Les centres sont volontairement espacés : aucune plateforme ne se chevauche.
- * Les hauteurs alternent entre une marche basse et une terrasse plus élevée
- * pour créer un rythme de saut lisible sans bloquer la progression.
+ * Reliefs du Monde 1 : quelques corniches intégrées aux murs et aux ruines.
+ * Le sol reste le chemin principal ; les hauteurs forment des détours,
+ * des points d'observation et l'accès à la chapelle, jamais un tapis de sauts.
  */
 const PLATFORMS: readonly PlatformDef[] = [
-  { x: 500, surface: 218, width: 112 },
-  { x: 690, surface: 190, width: 112 },
-  { x: 940, surface: 218, width: 112 },
-  { x: 1120, surface: 190, width: 112 },
+  { x: 1088, surface: 218, width: 144, supportHeight: 32 },
+  { x: 1248, surface: 198, width: 128, supportHeight: 48 },
   ...WORLD_ONE_LAYOUT.branchPlatforms,
 ];
 
@@ -907,30 +906,36 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Construit le relief depuis les corniches du plan : collision simple au
+   * sommet, masse rocheuse courte dessous et aucun pilier artificiel jusqu'au sol.
+   */
   private createPlatforms(): void {
     this.platformGroup = this.physics.add.staticGroup();
     this.createPlatformSurface(0, VIEW.groundY, VIEW.worldWidth);
 
     for (const platform of PLATFORMS) {
-      const left = Math.round((platform.x - platform.width / 2) / BLOCK) * BLOCK;
       const width = Math.max(BLOCK, Math.round(platform.width / BLOCK) * BLOCK);
-      this.createPlatformSurface(left, platform.surface, width);
+      const left = Math.round((platform.x - width / 2) / BLOCK) * BLOCK;
+      const surface = Math.round(platform.surface / BLOCK) * BLOCK;
+      this.createPlatformSurface(left, surface, width);
 
-      if (platform.surface < VIEW.groundY - 4) {
-        // Sous-face pleine : la plateforme devient une avancée de terrain
-        // rocheuse plutôt qu'une dalle flottant sur un pilier isolé.
-        const undersideTop = platform.surface + PLATFORM_HEIGHT;
-        const undersideHeight = VIEW.groundY - undersideTop;
+      const undersideTop = surface + PLATFORM_HEIGHT;
+      const availableDepth = Math.max(0, VIEW.groundY - undersideTop);
+      const supportHeight = Math.min(
+        availableDepth,
+        Math.max(BLOCK, Math.round((platform.supportHeight ?? 32) / BLOCK) * BLOCK),
+      );
+
+      if (supportHeight > 0) {
         this.addBlocks(
           'block-wall',
           left,
           undersideTop,
           width,
-          undersideHeight,
+          supportHeight,
           DEPTH.platform - 1,
         );
-
-        // Ombre discrète sous le rebord pour détacher la pierre du fond.
         this.add.rectangle(
           left + width / 2,
           undersideTop + 2,
