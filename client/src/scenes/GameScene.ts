@@ -828,13 +828,19 @@ export class GameScene extends Phaser.Scene {
 
   /** Enregistre les salles traversées et gère l'activation de l'autel après le boss. */
   private updateWorldProgress(): void {
-    const roomAtPlayer = this.player.x < 440
-      ? 'w1-gate'
-      : this.player.x < 900
-        ? 'w1-courtyard'
-        : this.player.x < BOSS_ARENA_LEFT
-          ? 'w1-catacombs'
-          : 'w1-bastion';
+    const { gate, courtyard, catacombs, bastion, chapel } = WORLD_ONE_LAYOUT.rooms;
+    const insideChapel = this.player.x >= chapel.left
+      && this.player.x <= chapel.right
+      && this.player.y <= chapel.bottom + 24;
+    const roomAtPlayer = insideChapel
+      ? 'w1-hidden-chapel'
+      : this.player.x < gate.right
+        ? gate.id
+        : this.player.x < courtyard.right
+          ? courtyard.id
+          : this.player.x < catacombs.right
+            ? catacombs.id
+            : bastion.id;
     const nextProgress = visitWorldRoom(this.worldProgress, roomAtPlayer);
     if (nextProgress !== this.worldProgress) {
       this.worldProgress = nextProgress;
