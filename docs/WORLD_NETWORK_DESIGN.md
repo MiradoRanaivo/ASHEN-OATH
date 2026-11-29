@@ -66,3 +66,25 @@ Seuil du Néant — Faille du Monde
 - La carte du joueur pourra révéler les salles à partir de `visitedRooms`.
 
 La topologie est préparée ; les cartes Tiled, les collisions, les scènes des mondes 3 à 5, les autels interactifs et la sauvegarde ne sont pas encore implémentés.
+
+
+## Prototype d'implémentation — Monde 1
+
+Le premier morceau jouable de la carte est défini dans
+`client/src/data/WorldOneLayout.ts` et consommé par `GameScene`.
+
+- La route principale conserve le parcours existant et son arène de boss.
+- Une branche verticale de quatre plateformes mène à la Chapelle Scellée.
+- La chapelle est un point d'exploration secondaire, sans bloquer le chemin principal.
+- Les plateformes utilisent les collisions Arcade existantes ; le décor de la chapelle est purement visuel.
+- Les identifiants des salles correspondent à ceux de `WorldNetwork.ts`.
+
+### Ce qui reste à intégrer
+
+1. Des limites et portes physiques entre les salles, avec collisions et conditions de progression.
+2. L'ascenseur raccourci de la zone des catacombes.
+3. L'autel activable après la victoire du boss et la transition vers le monde 2.
+4. La persistance de `WorldProgress` entre les scènes et après fermeture du jeu.
+5. Les transitions de chute/ascension vers les mondes 3 et 4.
+
+Ce prototype ne prétend pas encore matérialiser les 30 salles : il valide d'abord le langage de niveau (route principale, branche verticale et lieu secret) dans la scène existante.
