@@ -3,18 +3,19 @@ import {
   WORLD_PASSAGES,
   WORLD_ROOMS,
   type WorldProgress,
+  type WorldId,
 } from './WorldNetwork';
 
 const STORAGE_KEY = 'ashen-oath:world-progress:v1';
 
-const roomIds = new Set(WORLD_ROOMS.map((room) => room.id));
-const passageIds = new Set(WORLD_PASSAGES.map((passage) => passage.id));
-const worldIds = new Set(WORLD_ROOMS.map((room) => room.world));
+const roomIds = new Set<string>(WORLD_ROOMS.map((room) => room.id));
+const passageIds = new Set<string>(WORLD_PASSAGES.map((passage) => passage.id));
+const worldIds = new Set<WorldId>(WORLD_ROOMS.map((room) => room.world));
 
-const keepKnown = (value: unknown, allowed: Set<string>): string[] => {
+const keepKnown = <T extends string>(value: unknown, allowed: Set<T>): T[] => {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.filter(
-    (entry): entry is string => typeof entry === 'string' && allowed.has(entry),
+    (entry): entry is T => typeof entry === 'string' && allowed.has(entry as T),
   ))];
 };
 
