@@ -117,3 +117,33 @@ Le placement des blocs suit désormais une logique de géographie avant une logi
 
 Cette passe améliore la silhouette et la cohérence du relief dans les deux scènes existantes ; elle ne prétend pas avoir matérialisé les 30 salles du réseau. La prochaine étape de construction doit remplacer les longs couloirs de test par des salles physiques reliées : cour ouverte, puits vertical, galerie basse, salle secrète, porte verrouillée et raccourci qui revient vers une zone déjà visitée. Les mondes 3 à 5 n'ont pas encore leurs scènes de terrain jouables.
 
+
+## Intégration des packs définitifs des cinq mondes et cinq boss
+
+Les deux archives remises pour ASHEN OATH ont été retrouvées et inspectées :
+- ASHEN_OATH_WORLD_ASSETS.zip : 100 fichiers, cinq environnements complets, chacun avec trois plans de fond, un tileset 32×32, architecture, végétation, éléments interactifs, effets, cartes d'exploration/combat/transition et arène de boss.
+- ASHEN_OATH_BOSS_ASSETS.zip : 40 fichiers, sept spritesheets et un metadata.json par boss. Les boss 1 à 4 utilisent des frames 256×256 ; The Last Judgment utilise des frames 384×384.
+
+Les fichiers binaires ne sont pas encore présents dans le dépôt GitHub. Le script scripts/import-ashen-assets.ps1 les installe depuis les deux ZIP et intègre les tilesets externes dans les JSON Tiled afin que Phaser puisse les charger.
+
+Les deux ZIP doivent être placés à la racine du dépôt, puis cette commande doit être exécutée depuis cette racine :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\import-ashen-assets.ps1
+```
+
+Le script installe les cinq dossiers de monde dans client/public/assets/worlds et les cinq dossiers de boss dans client/public/assets/bosses.
+
+### Répartition des boss
+
+| Monde | Salle de boss | Boss |
+|---|---|---|
+| I — The Forsaken Kingdom | w1-bastion | The Ashen Colossus |
+| II — The Blighted Forest | w2-hollow | The Hollow Abomination |
+| III — The Sunken Depths | w3-warden | The Fallen Warden |
+| IV — The Fallen Cathedral | w4-devourer | The Abyssal Devourer |
+| V — The End of Ashes | w5-throne | The Last Judgment |
+
+WorldBossManifest.ts centralise les cinq identités, les salles d'arène, les répertoires d'assets et les dimensions de sprites. WorldLabyrinthLayout.ts associe les 30 salles logiques aux morceaux de cartes Tiled (exploration, combat, transition et arène) ; WorldNetwork.ts reste la source de vérité pour les passages et leurs conditions de déblocage.
+
+**État réel :** l'importeur et les données de placement sont ajoutés au dépôt. Les scènes Phaser n'ont pas encore été raccordées à l'ensemble des cartes Tiled ni aux cinq animations de boss ; il ne faut donc pas considérer les cinq mondes comme déjà jouables à ce stade.
