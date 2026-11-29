@@ -110,8 +110,8 @@ Le placement des blocs suit désormais une logique de géographie avant une logi
 ### État de la passe terrain
 
 - Monde 1 : les quatre corniches de la montée vers la Chapelle Scellée ont des dimensions et des supports définis dans `WorldOneLayout.ts`. Les plateformes génériques répétitives ont été retirées ; deux reliefs complémentaires structurent l'approche des catacombes et du bastion.
-- Monde 2 : les treize petites plateformes régulièrement espacées ont été remplacées par six corniches regroupées en trois ensembles (racines d'entrée, montée de la cime, galerie des sous-racines / approche du nid). Le sol conserve un relief irrégulier et les éléments de décor déjà chargés depuis les atlas Undead.
-- Les images `world2-undead-ground` et `world2-cursed-ground` sont bien déclarées dans le manifeste, mais leurs milliers de frames ne constituent pas automatiquement un tileset side-scroller ordonné. Elles ne sont donc pas transformées arbitrairement en collisions.
+- Monde 2 : les treize petites plateformes régulièrement espacées ont été remplacées par sept corniches regroupées en trois ensembles (racines d'entrée, montée de la cime, galerie des sous-racines / approche du nid). Le sol conserve un relief irrégulier et les éléments de décor déjà chargés depuis les atlas Undead.
+- Les images `world2-undead-ground` et `world2-cursed-ground` sont bien déclarées dans le manifeste, mais leurs milliers de frames ne constituent pas automatiquement un tileset side-scroller ordonné. Elles ne sont donc pas transformées arbitrairement en collisions. Les atlas d'objets Undead sont déjà chargés et leurs frames confirmées sont utilisées pour les arbres morts, ruines et rochers du monde 2. Les profils colorimétriques des cinq mondes existent ; les autres packs de monde ne sont pas encore intégrés aux scènes jouables.
 
 ### Travail de géométrie restant
 
