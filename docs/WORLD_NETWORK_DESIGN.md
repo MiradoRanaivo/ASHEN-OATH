@@ -1,0 +1,68 @@
+# ASHEN OATH — réseau des cinq mondes
+
+Cette carte est la référence de conception pour `client/src/data/WorldNetwork.ts`.
+Elle définit les connexions logiques, pas encore la géométrie finale des salles.
+
+## Progression principale
+
+1. The Forsaken Kingdom → vaincre The Ashen Colossus → activer l'Autel des Cendres.
+2. The Blighted Forest → vaincre The Hollow Abomination → activer l'Autel du Cœur Vert.
+3. The Sunken Depths → vaincre The Fallen Warden → activer l'Autel des Marées Noires.
+4. The Fallen Cathedral → vaincre The Abyssal Devourer → activer l'Autel du Dernier Glas.
+5. The End of Ashes → vaincre The Last Judgment.
+
+La victoire du boss et l'activation de l'autel sont deux états distincts. La victoire ouvre l'accès à l'autel ; le joueur doit ensuite l'activer pour ouvrir le passage principal vers le monde suivant.
+
+## Carte logique
+
+```text
+I — THE FORSAKEN KINGDOM
+Porte des Cendres — Cour du Royaume Mort
+  ├─ Chapelle scellée (secret)
+  └─ Catacombes royales — Bastion / Boss 1
+       └─ Autel des Cendres
+            ↓ passage d'autel
+II — THE BLIGHTED FOREST
+Lisière — Carrefour du Cœur Malade
+  ├─ Haut : Sanctuaires suspendus — Arbre des Murmures (secret)
+  ├─ Bas : Gouffre des Racines
+  │          └─ faille naturelle vers le Rivage Englouti (monde 3)
+  └─ Nid / Boss 2 — Autel du Cœur Vert
+       ↓ passage d'autel
+III — THE SUNKEN DEPTHS
+Rivage Englouti — Nécropole immergée
+  ├─ Bibliothèque noyée (secret)
+  ├─ Puits abyssal — conduit naturel vers la crypte du monde 4
+  └─ Prison / Boss 3 — Autel des Marées Noires
+       ↓ passage d'autel
+IV — THE FALLEN CATHEDRAL
+Crypte des Cloches — Nef sans fidèles
+  ├─ Haut : Tour du Dernier Glas
+  ├─ Ossuaire des Saints (secret)
+  └─ Chœur / Boss 4 — Autel du Dernier Glas
+       ↓ passage d'autel
+V — THE END OF ASHES
+Seuil du Néant — Faille du Monde
+  ├─ Jardin des Cendres (secret)
+  └─ Trône Fracturé / Boss final
+```
+
+## Exploration anticipée et verrous
+
+- Les passages physiques peuvent mener aux zones-frontières des mondes 3 et 4 avant la progression principale.
+- Ces incursions ne donnent pas accès aux salles de boss ni aux secteurs critiques.
+- Le boss d'un monde reste verrouillé tant que le boss du monde précédent n'a pas été vaincu.
+- Les passages d'autel vers le monde suivant exigent la victoire du boss local ET l'activation manuelle de son autel.
+- Les raccourcis, salles visitées, boss vaincus et autels activés sont des données persistantes à sauvegarder.
+- Les passages secrets et les raccourcis seront matérialisés dans les cartes Tiled par des objets portant l'identifiant stable du passage.
+
+## Implémentation Phaser
+
+- `WorldNetwork.ts` est la source de vérité pour les salles, liens et conditions.
+- Chaque salle aura plus tard un identifiant Tiled stable correspondant à `WorldRoom.id`.
+- Les objets de transition des cartes Tiled référenceront `WorldPassage.id`.
+- Le gestionnaire de progression devra charger/sauvegarder `WorldProgress`.
+- Les scènes Phaser chargeront les cartes et appliqueront les sorties permises par `getAvailablePassages`.
+- La carte du joueur pourra révéler les salles à partir de `visitedRooms`.
+
+La topologie est préparée ; les cartes Tiled, les collisions, les scènes des mondes 3 à 5, les autels interactifs et la sauvegarde ne sont pas encore implémentés.
