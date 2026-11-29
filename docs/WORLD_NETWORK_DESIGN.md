@@ -65,7 +65,14 @@ Seuil du Néant — Faille du Monde
 - Les scènes Phaser chargeront les cartes et appliqueront les sorties permises par `getAvailablePassages`.
 - La carte du joueur pourra révéler les salles à partir de `visitedRooms`.
 
-La topologie est préparée ; les cartes Tiled, les collisions, les scènes des mondes 3 à 5, les autels interactifs et la sauvegarde ne sont pas encore implémentés.
+## Prototype jouable du Monde 1
+
+- `WorldOneLayout.ts` définit les limites des quatre zones du monde 1 et les quatre plateformes de la branche verticale.
+- `GameScene` ajoute la montée vers la Chapelle Scellée, enregistre sa découverte, et dessine son décor.
+- Après la mort de The Ashen Colossus, le joueur peut rejoindre l'autel à l'extrémité de l'arène et appuyer sur **E** pour l'activer puis entrer dans `WorldTwoScene`.
+- `WorldProgressStore.ts` sauvegarde les boss vaincus, autels activés et salles visitées dans le stockage local du navigateur. Un boss déjà vaincu est restauré comme mort au rechargement.
+
+Ce prototype ne constitue pas encore la carte finale complète : les ascenseurs/raccourcis physiques, les transitions de retour, les scènes jouables des mondes 3 à 5, les cartes Tiled et les portes secrètes avec collisions restent à construire. `WorldTwoScene` reste une première zone de test, pas encore le labyrinthe final du monde 2.
 
 
 ## Prototype d'implémentation — Monde 1
