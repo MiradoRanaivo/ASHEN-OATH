@@ -49,7 +49,7 @@ Seuil du Néant — Faille du Monde
 
 ## Exploration anticipée et verrous
 
-- Les passages physiques peuvent mener aux zones-frontières des mondes 3 et 4 avant la progression principale.
+- Les passages physiques peuvent mener aux zones-frontières des mondes 3 et 4 avant la progression principale. Depuis les hauteurs du monde 2, la Porte des pèlerins permet également une incursion dans la crypte du monde 4 avant le boss 2 ; les secteurs critiques restent verrouillés.
 - Ces incursions ne donnent pas accès aux salles de boss ni aux secteurs critiques.
 - Le boss d'un monde reste verrouillé tant que le boss du monde précédent n'a pas été vaincu.
 - Les passages d'autel vers le monde suivant exigent la victoire du boss local ET l'activation manuelle de son autel.
