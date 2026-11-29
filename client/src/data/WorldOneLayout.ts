@@ -1,7 +1,8 @@
 /**
- * Géométrie de référence du labyrinthe pilote : The Forsaken Kingdom.
- * Les coordonnées sont exprimées dans l'espace monde Phaser (pixels).
- * Les plateformes sont des surfaces de gameplay, pas des éléments décoratifs.
+ * Géométrie du premier labyrinthe : The Forsaken Kingdom.
+ * Les plateformes sont des corniches issues de la structure du lieu :
+ * elles ont une largeur, une hauteur de support et une fonction de parcours.
+ * Les coordonnées sont exprimées en pixels Phaser et alignées sur 16 px.
  */
 export const WORLD_ONE_LAYOUT = {
   rooms: {
@@ -11,11 +12,12 @@ export const WORLD_ONE_LAYOUT = {
     bastion: { id: 'w1-bastion', left: 1360, right: 2000, label: 'Bastion Effondré' },
     chapel: { id: 'w1-hidden-chapel', left: 744, right: 904, top: 76, bottom: 112, label: 'Chapelle Scellée' },
   },
+  /** Corniches d'une montée brisée vers la chapelle, pas une rangée de dalles. */
   branchPlatforms: [
-    { x: 600, surface: 184, width: 80 },
-    { x: 700, surface: 150, width: 80 },
-    { x: 800, surface: 116, width: 96 },
-    { x: 900, surface: 150, width: 80 },
+    { x: 608, surface: 210, width: 112, supportHeight: 32 },
+    { x: 704, surface: 178, width: 112, supportHeight: 48 },
+    { x: 816, surface: 146, width: 128, supportHeight: 32 },
+    { x: 912, surface: 178, width: 96, supportHeight: 48 },
   ],
   landmarks: {
     chapelCenterX: 800,
