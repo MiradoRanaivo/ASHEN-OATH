@@ -47,8 +47,8 @@ export const WORLD_LABYRINTH: readonly WorldLabyrinthDefinition[] = [
     segments: [
       mapSegment('exploration', 'exploration_map.json', 1408),
       mapSegment('combat', 'combat_map.json', 1408),
-      mapSegment('transition', 'transition_map.json', 1408),
       mapSegment('boss-arena', 'boss_arena_map.json', 1152),
+      mapSegment('transition', 'transition_map.json', 1408),
     ],
     rooms: [
       { id: 'w1-gate', segment: 'exploration', bounds: [0, 0, 420, 448] },
@@ -150,8 +150,8 @@ export const WORLD_LABYRINTH: readonly WorldLabyrinthDefinition[] = [
 export const WORLD_SEGMENT_ORIGIN_X: Readonly<Record<WorldMapSegment, number>> = {
   exploration: 0,
   combat: 1408,
-  transition: 2816,
-  'boss-arena': 4224,
+  'boss-arena': 2816,
+  transition: 3968,
 };
 
 export const getWorldLabyrinth = (world: WorldId): WorldLabyrinthDefinition =>
