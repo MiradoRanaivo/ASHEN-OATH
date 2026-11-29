@@ -7,6 +7,12 @@ import { Player, type PlayerInput } from '../entities/Player';
 import { Hud } from '../ui/Hud';
 import { Boss } from '../entities/Boss';
 import { PauseMenu } from '../ui/PauseMenu';
+import {
+  activateWorldAltar,
+  recordBossVictory,
+  visitWorldRoom,
+} from '../data/WorldNetwork';
+import { loadWorldProgress, saveWorldProgress } from '../data/WorldProgressStore';
 
 interface PlatformDef {
   readonly x: number;
@@ -70,6 +76,12 @@ export class GameScene extends Phaser.Scene {
   private bossArenaGate!: Phaser.GameObjects.Rectangle;
   private bossArenaGateBody!: Phaser.Physics.Arcade.StaticBody;
   private bossArenaGateVisible = false;
+  private worldProgress = loadWorldProgress();
+  private bossVictoryRecorded = false;
+  private altarActivated = false;
+  private worldAltar!: Phaser.GameObjects.Container;
+  private altarPrompt!: Phaser.GameObjects.Text;
+  private keyInteract!: Phaser.Input.Keyboard.Key;
 
   private keyLeft!: Phaser.Input.Keyboard.Key;
   private keyRight!: Phaser.Input.Keyboard.Key;
@@ -118,6 +130,11 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.boss = new Boss(this, (BOSS_ARENA_LEFT + BOSS_ARENA_RIGHT) / 2, VIEW.groundY);
+    if (this.worldProgress.defeatedBosses.includes('forsaken-kingdom')) {
+      this.boss.restoreDefeated();
+      this.bossVictoryRecorded = true;
+    }
+    this.createWorldAltar();
     this.bossBeamVisual = this.add.image(0, 0, 'boss-beam-visual')
       .setDepth(DEPTH.effect)
       .setVisible(false);
@@ -150,6 +167,7 @@ export class GameScene extends Phaser.Scene {
     this.boss.updateAI(this.player, delta);
     this.updateBossAttackVisuals(_time);
     this.updateBossArena();
+    this.updateWorldProgress();
 
     this.updateBackdropParallax();
 
@@ -756,7 +774,7 @@ export class GameScene extends Phaser.Scene {
       for (const enemy of this.enemies) {
         enemy.reset();
       }
-      this.boss.reset();
+      if (!this.boss.isDead) this.boss.reset();
       this.cameras.main.fadeIn(360, 0, 0, 0);
       this.respawnPending = false;
     });
@@ -806,6 +824,79 @@ export class GameScene extends Phaser.Scene {
     })
       .setScrollFactor(0)
       .setDepth(DEPTH.effect - 0.4);
+  }
+
+  /** Enregistre les salles traversées et gère l'activation de l'autel après le boss. */
+  private updateWorldProgress(): void {
+    const roomAtPlayer = this.player.x < 440
+      ? 'w1-gate'
+      : this.player.x < 900
+        ? 'w1-courtyard'
+        : this.player.x < BOSS_ARENA_LEFT
+          ? 'w1-catacombs'
+          : 'w1-bastion';
+    const nextProgress = visitWorldRoom(this.worldProgress, roomAtPlayer);
+    if (nextProgress !== this.worldProgress) {
+      this.worldProgress = nextProgress;
+      saveWorldProgress(this.worldProgress);
+    }
+
+    if (this.boss.isDead && !this.bossVictoryRecorded) {
+      this.worldProgress = recordBossVictory(this.worldProgress, 'forsaken-kingdom');
+      this.bossVictoryRecorded = true;
+      saveWorldProgress(this.worldProgress);
+      this.cameras.main.flash(180, 190, 145, 92);
+    }
+
+    const nearAltar = Phaser.Math.Distance.Between(this.player.x, this.player.y, 1900, VIEW.groundY) < 58;
+    const canActivate = this.bossVictoryRecorded && !this.altarActivated;
+    this.worldAltar.setAlpha(this.bossVictoryRecorded ? 1 : 0.45);
+    this.altarPrompt.setVisible(canActivate && nearAltar);
+
+    if (canActivate && nearAltar && Phaser.Input.Keyboard.JustDown(this.keyInteract)) {
+      this.worldProgress = activateWorldAltar(this.worldProgress, 'forsaken-kingdom');
+      this.altarActivated = true;
+      saveWorldProgress(this.worldProgress);
+      this.altarPrompt.setText('AUTEL ACTIVÉ');
+      this.altarPrompt.setVisible(true);
+      this.time.delayedCall(650, () => {
+        this.scene.start('WorldTwoScene');
+      });
+    }
+  }
+
+  /** Autel final du premier monde : il ne devient actif qu'après la victoire du Colossus. */
+  private createWorldAltar(): void {
+    const altarX = 1900;
+    const altar = this.add.container(altarX, VIEW.groundY).setDepth(DEPTH.prop + 1);
+    const stone = this.add.graphics();
+    stone.fillStyle(0x211b24, 1);
+    stone.fillPoints([
+      { x: -27, y: 0 }, { x: -22, y: -12 }, { x: -14, y: -17 },
+      { x: 14, y: -17 }, { x: 22, y: -12 }, { x: 27, y: 0 },
+    ], true);
+    stone.fillStyle(0x5d4b4c, 1);
+    stone.fillRect(-17, -22, 34, 5);
+    stone.fillStyle(0x9a6946, 0.9);
+    stone.fillRect(-3, -37, 6, 15);
+    stone.fillTriangle(-8, -36, 0, -49, 8, -36);
+    stone.lineStyle(1, 0xd3a36d, 0.85);
+    stone.lineBetween(0, -34, 0, -18);
+    altar.add(stone);
+    this.worldAltar = altar;
+
+    this.altarPrompt = this.add.text(altarX, VIEW.groundY - 62, 'E — ACTIVER L’AUTEL', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '7px',
+      color: '#e2c69a',
+      backgroundColor: '#17121dcc',
+      padding: { x: 5, y: 3 },
+    }).setOrigin(0.5).setDepth(DEPTH.hud).setVisible(false);
+
+    this.altarActivated = this.worldProgress.activatedAltars.includes('forsaken-kingdom');
+    if (this.altarActivated) {
+      this.worldAltar.setAlpha(1);
+    }
   }
 
   private createPlatforms(): void {
@@ -882,6 +973,7 @@ export class GameScene extends Phaser.Scene {
     this.keyHeavy = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.K);
     this.keyDodge = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.L);
     this.keyParry = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.I);
+    this.keyInteract = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
   }
 
   /** Joue un effet one-shot puis le détruit à la fin de son animation. */
