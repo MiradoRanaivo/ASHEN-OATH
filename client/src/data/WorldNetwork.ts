@@ -110,7 +110,7 @@ export const WORLD_PASSAGES: readonly WorldPassage[] = [
   { id: 'w1-catacombs-bastion', from: 'w1-catacombs', to: 'w1-bastion', kind: 'corridor', label: 'Escalier du bastion' },
   { id: 'w1-courtyard-chapel', from: 'w1-courtyard', to: 'w1-hidden-chapel', kind: 'secret', label: 'Mur fissuré' },
   { id: 'w1-catacombs-courtyard-shortcut', from: 'w1-catacombs', to: 'w1-courtyard', kind: 'lift', label: 'Ascenseur rouillé', unlockOnUse: true },
-  { id: 'w1-bastion-altar', from: 'w1-bastion', to: 'w1-altar', kind: 'altar', label: 'Autel des Cendres', requiresBoss: 'forsaken-kingdom', requiresAltar: 'forsaken-kingdom' },
+  { id: 'w1-bastion-altar', from: 'w1-bastion', to: 'w1-altar', kind: 'altar', label: 'Autel des Cendres', requiresBoss: 'forsaken-kingdom' },
   { id: 'w1-altar-w2-entry', from: 'w1-altar', to: 'w2-roots-entry', kind: 'altar', label: 'Passage vers la forêt', requiresBoss: 'forsaken-kingdom', requiresAltar: 'forsaken-kingdom' },
 
   // Monde 2 : carrefour à embranchements haut / bas / boss.
@@ -120,7 +120,7 @@ export const WORLD_PASSAGES: readonly WorldPassage[] = [
   { id: 'w2-heart-hollow', from: 'w2-heart', to: 'w2-hollow', kind: 'corridor', label: 'Chemin du nid' },
   { id: 'w2-canopy-elder-tree', from: 'w2-canopy', to: 'w2-elder-tree', kind: 'secret', label: 'Sanctuaire de la cime' },
   { id: 'w2-underroots-heart-shortcut', from: 'w2-underroots', to: 'w2-heart', kind: 'lift', label: 'Racine ascensionnelle', unlockOnUse: true },
-  { id: 'w2-hollow-altar', from: 'w2-hollow', to: 'w2-altar', kind: 'altar', label: 'Autel du Cœur Vert', requiresBoss: 'blighted-forest', requiresAltar: 'blighted-forest' },
+  { id: 'w2-hollow-altar', from: 'w2-hollow', to: 'w2-altar', kind: 'altar', label: 'Autel du Cœur Vert', requiresBoss: 'blighted-forest' },
   { id: 'w2-altar-w3-shallows', from: 'w2-altar', to: 'w3-shallows', kind: 'altar', label: 'Descente vers les profondeurs', requiresBoss: 'blighted-forest', requiresAltar: 'blighted-forest' },
 
   // Frontières explorables : on peut entrer dans les marges des mondes 3 et 4.
@@ -133,7 +133,7 @@ export const WORLD_PASSAGES: readonly WorldPassage[] = [
   { id: 'w3-necropolis-warden', from: 'w3-necropolis', to: 'w3-warden', kind: 'corridor', label: 'Prison du Gardien' },
   { id: 'w3-necropolis-library', from: 'w3-necropolis', to: 'w3-drowned-library', kind: 'secret', label: 'Rayonnages noyés' },
   { id: 'w3-shaft-necropolis-shortcut', from: 'w3-abyss-shaft', to: 'w3-necropolis', kind: 'lift', label: 'Treuil de la nécropole', unlockOnUse: true },
-  { id: 'w3-warden-altar', from: 'w3-warden', to: 'w3-altar', kind: 'altar', label: 'Autel des Marées Noires', requiresBoss: 'sunken-depths', requiresAltar: 'sunken-depths' },
+  { id: 'w3-warden-altar', from: 'w3-warden', to: 'w3-altar', kind: 'altar', label: 'Autel des Marées Noires', requiresBoss: 'sunken-depths' },
   { id: 'w3-altar-w4-undercroft', from: 'w3-altar', to: 'w4-undercroft', kind: 'altar', label: 'Passage vers la cathédrale', requiresBoss: 'sunken-depths', requiresAltar: 'sunken-depths' },
   { id: 'w3-shaft-w4-undercroft', from: 'w3-abyss-shaft', to: 'w4-undercroft', kind: 'drop', label: 'Conduit sous la cathédrale' },
 
@@ -143,7 +143,7 @@ export const WORLD_PASSAGES: readonly WorldPassage[] = [
   { id: 'w4-nave-devourer', from: 'w4-nave', to: 'w4-devourer', kind: 'corridor', label: 'Chœur interdit' },
   { id: 'w4-nave-ossuary', from: 'w4-nave', to: 'w4-ossuary', kind: 'secret', label: 'Tombeau des saints' },
   { id: 'w4-tower-nave-shortcut', from: 'w4-bell-tower', to: 'w4-nave', kind: 'lift', label: 'Monte-charge du clocher', unlockOnUse: true },
-  { id: 'w4-devourer-altar', from: 'w4-devourer', to: 'w4-altar', kind: 'altar', label: 'Autel du Dernier Glas', requiresBoss: 'fallen-cathedral', requiresAltar: 'fallen-cathedral' },
+  { id: 'w4-devourer-altar', from: 'w4-devourer', to: 'w4-altar', kind: 'altar', label: 'Autel du Dernier Glas', requiresBoss: 'fallen-cathedral' },
   { id: 'w4-altar-w5-threshold', from: 'w4-altar', to: 'w5-threshold', kind: 'altar', label: 'Passage vers le dernier monde', requiresBoss: 'fallen-cathedral', requiresAltar: 'fallen-cathedral' },
 
   // Monde 5 : région finale et embranchement secret facultatif.
@@ -172,8 +172,12 @@ export const canUsePassage = (passage: WorldPassage, progress: WorldProgress): b
 /** Renvoie les sorties utilisables depuis une salle, y compris les retours. */
 export const getAvailablePassages = (roomId: string, progress: WorldProgress): WorldPassage[] =>
   WORLD_PASSAGES.filter((passage) => {
-    const touchesRoom = passage.from === roomId || (!passage.oneWay && passage.to === roomId);
-    return touchesRoom && canUsePassage(passage, progress);
+    const forward = passage.from === roomId;
+    const backward = !passage.oneWay && passage.to === roomId;
+    if (!forward && !backward) return false;
+    if (!canUsePassage(passage, progress)) return false;
+    const destination = forward ? passage.to : passage.from;
+    return canEnterRoom(destination, progress);
   });
 
 /** Les salles de bordure sont visitables sans vaincre le boss du monde précédent. */
