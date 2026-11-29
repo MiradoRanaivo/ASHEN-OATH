@@ -14,15 +14,17 @@ const FLOOR_TOP = VIEW.groundY;
  * conserve une approche plus ouverte pour laisser respirer l'arène du boss.
  */
 const WORLD_PLATFORMS = [
-  // Racines affleurantes près de l'entrée.
+  // Lisière : corniches basses et rapprochées, intégrées aux racines.
   { x: 330, y: 220, width: 144 },
-  { x: 548, y: 194, width: 128 },
-  // Branche haute : deux terrasses plus larges, comme des racines maîtresses.
-  { x: 790, y: 174, width: 176 },
-  { x: 1030, y: 202, width: 144 },
-  // Galerie des sous-racines et approche du nid.
-  { x: 1390, y: 216, width: 160 },
-  { x: 1740, y: 190, width: 192 },
+  { x: 450, y: 198, width: 128 },
+  // Racine maîtresse : une terrasse large suivie d'un rebord plus haut.
+  { x: 790, y: 216, width: 176 },
+  { x: 930, y: 190, width: 144 },
+  // Galerie des sous-racines : reliefs plus lourds, presque au niveau du sol.
+  { x: 1390, y: 220, width: 160 },
+  { x: 1510, y: 202, width: 144 },
+  // Le nid reste volontairement plus ouvert.
+  { x: 1810, y: 218, width: 192 },
 ] as const;
 
 const GROUND_RELIEF = [
