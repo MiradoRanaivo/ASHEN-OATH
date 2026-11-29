@@ -48,10 +48,14 @@ const PLATFORMS: readonly PlatformDef[] = [
 ];
 
 const ENEMIES: readonly EnemySpawn[] = [
-  { kind: 'skeleton', x: 330, y: 250, patrolMin: 220, patrolMax: 430 },
-  { kind: 'zombie', x: 825, y: 250, patrolMin: 790, patrolMax: 870 },
-  { kind: 'bandit', x: 1210, y: 250, patrolMin: 1190, patrolMax: 1300 },
-  { kind: 'demon', x: 1320, y: 250, patrolMin: 1240, patrolMax: 1360 },
+  // Porte des Cendres : premier contact, zone de patrouille courte et lisible.
+  { kind: 'skeleton', x: 270, y: 250, patrolMin: 190, patrolMax: 350 },
+  // Cour du Royaume Mort : ennemi placé après les premières ruines.
+  { kind: 'zombie', x: 650, y: 250, patrolMin: 560, patrolMax: 720 },
+  // Catacombes Royales : adversaire plus dangereux avant le bastion.
+  { kind: 'bandit', x: 1080, y: 250, patrolMin: 1010, patrolMax: 1150 },
+  // Dernier gardien de l'approche : il reste avant la porte de l'arène.
+  { kind: 'demon', x: 1270, y: 250, patrolMin: 1200, patrolMax: 1320 },
 ];
 
 const SPAWN_POINT = { x: 60, y: VIEW.groundY };
@@ -74,6 +78,8 @@ export class GameScene extends Phaser.Scene {
   private bossTelegraph!: Phaser.GameObjects.Graphics;
   private bossArenaGate!: Phaser.GameObjects.Rectangle;
   private bossArenaGateBody!: Phaser.Physics.Arcade.StaticBody;
+  private bossArenaExitGate!: Phaser.GameObjects.Rectangle;
+  private bossArenaExitGateBody!: Phaser.Physics.Arcade.StaticBody;
   private bossArenaGateVisible = false;
   private worldProgress = loadWorldProgress();
   private bossVictoryRecorded = false;
@@ -152,6 +158,8 @@ export class GameScene extends Phaser.Scene {
     );
     this.physics.add.collider(this.player, this.bossArenaGate);
     this.physics.add.collider(this.boss, this.bossArenaGate);
+    this.physics.add.collider(this.player, this.bossArenaExitGate);
+    this.physics.add.collider(this.boss, this.bossArenaExitGate);
   }
 
   update(_time: number, deltaMs: number): void {
@@ -602,23 +610,38 @@ export class GameScene extends Phaser.Scene {
 
   private createBossArena(): void {
     const arenaCenter = (BOSS_ARENA_LEFT + BOSS_ARENA_RIGHT) / 2;
-    this.add.rectangle(arenaCenter, 210, BOSS_ARENA_RIGHT - BOSS_ARENA_LEFT, 80, 0x11101a, 0.28)
+
+    // L'arène est volontairement plus sombre que le couloir d'approche.
+    this.add.rectangle(arenaCenter, 210, BOSS_ARENA_RIGHT - BOSS_ARENA_LEFT, 80, 0x11101a, 0.34)
       .setDepth(DEPTH.backdrop + 3);
 
-    // Piliers posés sur le sol : 2 blocs de large, 4 de haut, chapiteau en dalle.
-    const pillarHeight = 4 * BLOCK;
+    // Deux piliers monumentaux encadrent le terrain sans gêner les déplacements.
+    const pillarHeight = 5 * BLOCK;
     for (const x of [BOSS_ARENA_LEFT + 64, BOSS_ARENA_RIGHT - 64]) {
       const left = x - BLOCK;
       const top = VIEW.groundY - pillarHeight;
       this.addBlocks('block-wall', left, top + BLOCK, 2 * BLOCK, pillarHeight - BLOCK, DEPTH.prop);
       this.addBlocks('block-top', left, top, 2 * BLOCK, BLOCK, DEPTH.prop + 0.5);
+      this.addBlocks('block-top', left - 8, top - 5, 2 * BLOCK + 16, 8, DEPTH.prop + 0.6);
     }
 
-    // Autel en deux marches, posé sur le sol.
-    this.addBlocks('block-top', arenaCenter - 3 * BLOCK, VIEW.groundY - BLOCK, 6 * BLOCK, BLOCK, DEPTH.prop);
-    this.addBlocks('block-top', arenaCenter - 2 * BLOCK, VIEW.groundY - 2 * BLOCK, 4 * BLOCK, BLOCK, DEPTH.prop);
+    // Sceau circulaire au sol : marque le centre du duel sans ajouter de collision.
+    const seal = this.add.graphics().setDepth(DEPTH.platform + 0.25);
+    seal.lineStyle(2, 0x80604d, 0.42);
+    seal.strokeEllipse(arenaCenter, VIEW.groundY - 3, 224, 42);
+    seal.lineStyle(1, 0xb17b50, 0.34);
+    seal.strokeEllipse(arenaCenter, VIEW.groundY - 3, 172, 28);
+    seal.lineBetween(arenaCenter - 92, VIEW.groundY - 3, arenaCenter + 92, VIEW.groundY - 3);
+    seal.lineBetween(arenaCenter, VIEW.groundY - 23, arenaCenter, VIEW.groundY - 1);
+    for (const side of [-1, 1]) {
+      seal.lineBetween(arenaCenter + side * 74, VIEW.groundY - 13, arenaCenter + side * 88, VIEW.groundY + 7);
+    }
 
-    // Braziers au pied de chaque pilier, côté intérieur de l'arène.
+    // Autel brisé au fond, décalé du centre pour laisser un espace de duel net.
+    this.addBlocks('block-top', arenaCenter + 3 * BLOCK, VIEW.groundY - BLOCK, 5 * BLOCK, BLOCK, DEPTH.prop);
+    this.addBlocks('block-top', arenaCenter + 4 * BLOCK, VIEW.groundY - 2 * BLOCK, 3 * BLOCK, BLOCK, DEPTH.prop);
+
+    // Braziers aux deux extrémités de la salle.
     for (const [x, dir] of [[BOSS_ARENA_LEFT + 64, 1], [BOSS_ARENA_RIGHT - 64, -1]] as const) {
       const bx = x + dir * 36;
       const brazierBase = this.add.rectangle(bx, VIEW.groundY - 4, 20, 8, 0x30262d)
@@ -627,28 +650,56 @@ export class GameScene extends Phaser.Scene {
       this.add.circle(bx, VIEW.groundY - 14, 7, 0xd4883e)
         .setDepth(DEPTH.effect)
         .setAlpha(0.95);
+      this.add.circle(bx, VIEW.groundY - 14, 13, 0xd4883e, 0.12)
+        .setDepth(DEPTH.effect - 0.1);
     }
 
-    this.bossArenaGate = this.add.rectangle(BOSS_ARENA_LEFT, 214, 14, 72, 0x35232f)
-      .setStrokeStyle(2, 0x7a5264)
-      .setDepth(DEPTH.prop)
+    // Portes de pierre pleine hauteur : elles ferment réellement toute la salle.
+    this.bossArenaGate = this.add.rectangle(BOSS_ARENA_LEFT, VIEW.height / 2, 16, VIEW.height, 0x241b29, 0.98)
+      .setStrokeStyle(2, 0x98715b)
+      .setDepth(DEPTH.prop + 4)
       .setVisible(false);
     this.physics.add.existing(this.bossArenaGate, true);
     this.bossArenaGateBody = this.bossArenaGate.body as Phaser.Physics.Arcade.StaticBody;
     this.bossArenaGateBody.enable = false;
 
-    // Mur de fond de l'arène.
+    this.bossArenaExitGate = this.add.rectangle(BOSS_ARENA_RIGHT, VIEW.height / 2, 16, VIEW.height, 0x241b29, 0.98)
+      .setStrokeStyle(2, 0x98715b)
+      .setDepth(DEPTH.prop + 4)
+      .setVisible(false);
+    this.physics.add.existing(this.bossArenaExitGate, true);
+    this.bossArenaExitGateBody = this.bossArenaExitGate.body as Phaser.Physics.Arcade.StaticBody;
+    this.bossArenaExitGateBody.enable = false;
+
+    // Mur de pierre à droite, derrière la grille de fermeture.
     const wallHeight = 5 * BLOCK + 8;
     this.addBlocks('block-wall', BOSS_ARENA_RIGHT - BLOCK / 2, VIEW.groundY - wallHeight + BLOCK, BLOCK, wallHeight - BLOCK, DEPTH.prop);
     this.addBlocks('block-top', BOSS_ARENA_RIGHT - BLOCK / 2, VIEW.groundY - wallHeight, BLOCK, BLOCK, DEPTH.prop + 0.5);
   }
 
   private updateBossArena(): void {
-    const engaged = !this.boss.isDead && this.player.x >= BOSS_ARENA_LEFT - 20;
-    if (engaged !== this.bossArenaGateVisible) {
-      this.bossArenaGateVisible = engaged;
-      this.bossArenaGate.setVisible(engaged);
-      this.bossArenaGateBody.enable = engaged;
+    // La porte se ferme seulement une fois le joueur entré : il n'est pas repoussé
+    // avant le seuil, puis il ne peut plus revenir dans le couloir pendant le duel.
+    const engaged = !this.boss.isDead && this.player.x >= BOSS_ARENA_LEFT + 24;
+    if (engaged === this.bossArenaGateVisible) return;
+
+    this.bossArenaGateVisible = engaged;
+    this.bossArenaGate.setVisible(engaged);
+    this.bossArenaGateBody.enable = engaged;
+    this.bossArenaExitGate.setVisible(engaged);
+    this.bossArenaExitGateBody.enable = engaged;
+
+    if (engaged) {
+      // La caméra suit le joueur, mais reste strictement dans la salle du boss.
+      this.cameras.main.setBounds(
+        BOSS_ARENA_LEFT,
+        0,
+        BOSS_ARENA_RIGHT - BOSS_ARENA_LEFT,
+        VIEW.height,
+      );
+    } else {
+      // Victoire ou retour au point de réapparition : le monde redevient libre.
+      this.cameras.main.setBounds(0, 0, VIEW.worldWidth, VIEW.height);
     }
   }
 
