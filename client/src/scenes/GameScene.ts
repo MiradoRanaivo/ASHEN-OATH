@@ -26,7 +26,7 @@ const PLATFORM_HEIGHT = 16;
 const BLOCK = 16;
 const REGION_WIDTH = VIEW.worldWidth / 4;
 const BOSS_ARENA_LEFT = 1360;
-const BOSS_ARENA_RIGHT = 2000;
+const BOSS_ARENA_RIGHT = 1840;
 const BACKGROUND_SCALE = 0.84;
 const BACKGROUND_SURFACE_Y = 334;
 const REGIONS = [
@@ -691,12 +691,7 @@ export class GameScene extends Phaser.Scene {
 
     if (engaged) {
       // La caméra suit le joueur, mais reste strictement dans la salle du boss.
-      this.cameras.main.setBounds(
-        BOSS_ARENA_LEFT,
-        0,
-        BOSS_ARENA_RIGHT - BOSS_ARENA_LEFT,
-        VIEW.height,
-      );
+      this.cameras.main.setBounds(BOSS_ARENA_LEFT, 0, VIEW.width, VIEW.height);
     } else {
       // Victoire ou retour au point de réapparition : le monde redevient libre.
       this.cameras.main.setBounds(0, 0, VIEW.worldWidth, VIEW.height);
@@ -904,7 +899,7 @@ export class GameScene extends Phaser.Scene {
       this.cameras.main.flash(180, 190, 145, 92);
     }
 
-    const nearAltar = Phaser.Math.Distance.Between(this.player.x, this.player.y, 1900, VIEW.groundY) < 58;
+    const nearAltar = Phaser.Math.Distance.Between(this.player.x, this.player.y, 1740, VIEW.groundY) < 58;
     const canUseAltar = this.bossVictoryRecorded && nearAltar;
     this.worldAltar.setAlpha(this.bossVictoryRecorded ? 1 : 0.45);
     this.altarPrompt.setText(this.altarActivated ? 'E — VOYAGER VERS LA FORÊT' : 'E — ACTIVER L’AUTEL');
@@ -925,7 +920,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Autel final du premier monde : il ne devient actif qu'après la victoire du Colossus. */
   private createWorldAltar(): void {
-    const altarX = 1900;
+    const altarX = 1740;
     const altar = this.add.container(altarX, VIEW.groundY).setDepth(DEPTH.prop + 1);
     const stone = this.add.graphics();
     stone.fillStyle(0x211b24, 1);
