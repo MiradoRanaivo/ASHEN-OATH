@@ -13,8 +13,8 @@ export class PauseMenu {
   private opened = false;
   private showingControls = false;
 
-  private readonly mainItems: Phaser.GameObjects.GameObject[] = [];
-  private readonly controlItems: Phaser.GameObjects.GameObject[] = [];
+  private readonly mainItems: Array<Phaser.GameObjects.GameObject & { setVisible(visible: boolean): unknown }> = [];
+  private readonly controlItems: Array<Phaser.GameObjects.GameObject & { setVisible(visible: boolean): unknown }> = [];
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -178,8 +178,8 @@ export class PauseMenu {
 
   private showControls(show: boolean): void {
     this.showingControls = show;
-    this.mainItems.forEach(item => { item.visible = !show; });
-    this.controlItems.forEach(item => { item.visible = show; });
+    this.mainItems.forEach(item => item.setVisible(!show));
+    this.controlItems.forEach(item => item.setVisible(show));
   }
 
   private createButton(
