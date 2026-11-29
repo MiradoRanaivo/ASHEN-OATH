@@ -308,6 +308,15 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     if (!this.isDead) this.play(ANIM.bossMagic);
   }
 
+  /** Restaure un boss déjà vaincu dans une sauvegarde persistante. */
+  restoreDefeated(): void {
+    this.hp = 0;
+    this.setVelocity(0, 0);
+    this.setActive(true).setVisible(true).setAlpha(1);
+    if (this.body) (this.body as Phaser.Physics.Arcade.Body).enable = false;
+    this.enterState('dead');
+  }
+
   reset(): void {
     this.hp = this.maxHp;
     this.lastHitAttackId = -1;
