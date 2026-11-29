@@ -188,7 +188,7 @@ export const canEnterRoom = (roomId: string, progress: WorldProgress): boolean =
   if (room.world === 'forsaken-kingdom') return true;
   const previousWorld = WORLD_ORDER[WORLD_ORDER.indexOf(room.world) - 1];
   if (!previousWorld || !hasDefeatedBoss(progress, previousWorld)) {
-    return room.role === 'entrance' || room.role === 'frontier';
+    return room.role === 'entrance' || room.role === 'frontier' || room.role === 'hub';
   }
   return true;
 };
