@@ -849,16 +849,18 @@ export class GameScene extends Phaser.Scene {
     }
 
     const nearAltar = Phaser.Math.Distance.Between(this.player.x, this.player.y, 1900, VIEW.groundY) < 58;
-    const canActivate = this.bossVictoryRecorded && !this.altarActivated;
+    const canUseAltar = this.bossVictoryRecorded && nearAltar;
     this.worldAltar.setAlpha(this.bossVictoryRecorded ? 1 : 0.45);
-    this.altarPrompt.setVisible(canActivate && nearAltar);
+    this.altarPrompt.setText(this.altarActivated ? 'E — VOYAGER VERS LA FORÊT' : 'E — ACTIVER L’AUTEL');
+    this.altarPrompt.setVisible(canUseAltar);
 
-    if (canActivate && nearAltar && Phaser.Input.Keyboard.JustDown(this.keyInteract)) {
-      this.worldProgress = activateWorldAltar(this.worldProgress, 'forsaken-kingdom');
-      this.altarActivated = true;
-      saveWorldProgress(this.worldProgress);
-      this.altarPrompt.setText('AUTEL ACTIVÉ');
-      this.altarPrompt.setVisible(true);
+    if (canUseAltar && Phaser.Input.Keyboard.JustDown(this.keyInteract)) {
+      if (!this.altarActivated) {
+        this.worldProgress = activateWorldAltar(this.worldProgress, 'forsaken-kingdom');
+        this.altarActivated = true;
+        saveWorldProgress(this.worldProgress);
+      }
+      this.altarPrompt.setText('PASSAGE OUVERT');
       this.time.delayedCall(650, () => {
         this.scene.start('WorldTwoScene');
       });
