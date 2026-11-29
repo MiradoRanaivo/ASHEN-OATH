@@ -95,3 +95,25 @@ Le premier morceau jouable de la carte est défini dans
 5. Les transitions de chute/ascension vers les mondes 3 et 4.
 
 Ce prototype ne prétend pas encore matérialiser les 30 salles : il valide d'abord le langage de niveau (route principale, branche verticale et lieu secret) dans la scène existante.
+
+## Règles de construction du terrain — nouvelle passe
+
+Le placement des blocs suit désormais une logique de géographie avant une logique de saut :
+
+- **Sol principal continu et lisible** : le joueur doit pouvoir traverser naturellement les zones sans devoir sauter de dalle en dalle.
+- **Corniches en groupes** : les hauteurs sont regroupées autour d'un élément du décor (mur effondré, racine maîtresse, galerie, contrefort), avec des espacements et largeurs variés.
+- **Massif sous la corniche** : une plateforme visible doit être soutenue par une masse de pierre/racine courte, plutôt que par un pilier artificiel qui descend systématiquement jusqu'au sol.
+- **Fonction de chaque relief** : détour, observation, accès à un secret, combat ou raccourci. Une plateforme sans fonction de navigation ou de composition est à supprimer.
+- **Lecture du parcours** : la route principale reste identifiable au premier regard ; les passages secondaires se distinguent par leur hauteur, leur cadrage et leurs repères visuels.
+- **Décor et collision séparés** : les atlas de décor ne doivent pas être utilisés comme des tilesets de collision sans métadonnées vérifiées.
+
+### État de la passe terrain
+
+- Monde 1 : les quatre corniches de la montée vers la Chapelle Scellée ont des dimensions et des supports définis dans `WorldOneLayout.ts`. Les plateformes génériques répétitives ont été retirées ; deux reliefs complémentaires structurent l'approche des catacombes et du bastion.
+- Monde 2 : les treize petites plateformes régulièrement espacées ont été remplacées par six corniches regroupées en trois ensembles (racines d'entrée, montée de la cime, galerie des sous-racines / approche du nid). Le sol conserve un relief irrégulier et les éléments de décor déjà chargés depuis les atlas Undead.
+- Les images `world2-undead-ground` et `world2-cursed-ground` sont bien déclarées dans le manifeste, mais leurs milliers de frames ne constituent pas automatiquement un tileset side-scroller ordonné. Elles ne sont donc pas transformées arbitrairement en collisions.
+
+### Travail de géométrie restant
+
+Cette passe améliore la silhouette et la cohérence du relief dans les deux scènes existantes ; elle ne prétend pas avoir matérialisé les 30 salles du réseau. La prochaine étape de construction doit remplacer les longs couloirs de test par des salles physiques reliées : cour ouverte, puits vertical, galerie basse, salle secrète, porte verrouillée et raccourci qui revient vers une zone déjà visitée. Les mondes 3 à 5 n'ont pas encore leurs scènes de terrain jouables.
+
