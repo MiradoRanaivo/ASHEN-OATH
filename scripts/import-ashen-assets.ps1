@@ -59,7 +59,8 @@ try {
       if (-not (Test-Path $mapPath)) { throw "Carte absente : $mapPath" }
       $map = Get-Content -LiteralPath $mapPath -Raw | ConvertFrom-Json
       $map.tilesets = @($tileset)
-      $map | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $mapPath -Encoding utf8
+      $json = $map | ConvertTo-Json -Depth 100
+      [System.IO.File]::WriteAllText($mapPath, $json, [System.Text.UTF8Encoding]::new($false))
     }
   }
 
