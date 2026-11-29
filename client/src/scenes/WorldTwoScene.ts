@@ -8,30 +8,36 @@ const TILE = 16;
 const GROUND_SEGMENT = 16;
 const SPAWN_POINT = { x: 60, y: VIEW.groundY };
 const FLOOR_TOP = VIEW.groundY;
+/**
+ * Corniches de la forêt : elles sont regroupées en trois ensembles lisibles.
+ * La cime forme une montée, les racines une galerie basse, puis le nid
+ * conserve une approche plus ouverte pour laisser respirer l'arène du boss.
+ */
 const WORLD_PLATFORMS = [
-  { x: 190, y: 222, width: 104 },
-  { x: 335, y: 207, width: 112 },
-  { x: 485, y: 220, width: 104 },
-  { x: 635, y: 198, width: 112 },
-  { x: 785, y: 216, width: 104 },
-  { x: 935, y: 194, width: 112 },
-  { x: 1085, y: 212, width: 104 },
-  { x: 1235, y: 190, width: 112 },
-  { x: 1385, y: 210, width: 104 },
-  { x: 1535, y: 188, width: 112 },
-  { x: 1685, y: 210, width: 104 },
-  { x: 1835, y: 192, width: 112 },
-  { x: 1980, y: 214, width: 96 },
+  // Racines affleurantes près de l'entrée.
+  { x: 330, y: 220, width: 144 },
+  { x: 548, y: 194, width: 128 },
+  // Branche haute : deux terrasses plus larges, comme des racines maîtresses.
+  { x: 790, y: 174, width: 176 },
+  { x: 1030, y: 202, width: 144 },
+  // Galerie des sous-racines et approche du nid.
+  { x: 1390, y: 216, width: 160 },
+  { x: 1740, y: 190, width: 192 },
 ] as const;
 
-const GROUND_RELIEF = [0, 0, -2, -4, -2, 0, 2, 0, -2, -4, -2, 0, 2, 0, -2, -4] as const;
+const GROUND_RELIEF = [
+  0, 0, -1, -3, -2, 1, 2, 0,
+  -2, -4, -3, 0, 2, 1, -1, -2,
+  -4, -2, 1, 3, 2, 0, -1, -3,
+  -2, 0, 2, 1, -1, -3, -2, 0,
+] as const;
 const groundYAt = (x: number): number => FLOOR_TOP + GROUND_RELIEF[Math.floor(Math.max(0, x) / 128) % GROUND_RELIEF.length];
 
 /**
- * Monde 2 — niveau latéral construit en tuiles de décor dessinées.
- * Les spritesheets top-down du pack Undead/Cursed ne sont volontairement
- * plus utilisés comme une grille de plateformes : leurs frames ne forment
- * pas un tileset side-scroller ordonné.
+ * Monde 2 — terrain latéral en relief, avec corniches regroupées par zones.
+ * Les frames top-down du pack Undead/Cursed restent des éléments de décor :
+ * les collisions sont définies séparément pour éviter de traiter chaque frame
+ * d'un atlas comme une tuile de sol interchangeable.
  */
 export class WorldTwoScene extends Phaser.Scene {
   private player!: Player;
