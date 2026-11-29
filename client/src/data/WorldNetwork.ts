@@ -125,7 +125,7 @@ export const WORLD_PASSAGES: readonly WorldPassage[] = [
 
   // Frontières explorables : on peut entrer dans les marges des mondes 3 et 4.
   { id: 'w2-underroots-w3-shallows', from: 'w2-underroots', to: 'w3-shallows', kind: 'drop', label: 'Faille sous les racines' },
-  { id: 'w2-canopy-w4-undercroft', from: 'w2-canopy', to: 'w4-undercroft', kind: 'secret', label: 'Porte des pèlerins', requiresBoss: 'blighted-forest' },
+  { id: 'w2-canopy-w4-undercroft', from: 'w2-canopy', to: 'w4-undercroft', kind: 'secret', label: 'Porte des pèlerins' },
 
   // Monde 3 : exploration verticale, avec retour par une galerie noyée.
   { id: 'w3-shallows-necropolis', from: 'w3-shallows', to: 'w3-necropolis', kind: 'corridor', label: 'Galerie submergée' },
