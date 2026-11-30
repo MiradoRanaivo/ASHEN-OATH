@@ -84,10 +84,11 @@ export class WorldTwoScene extends Phaser.Scene {
   create(): void {
     const animationConfig = this.cache.json.get('world2-animation-config') as {
       'undead-anim1-shadow2': { frameWidth: number; frameHeight: number; frames: number; frameDurationMs: number }
-    };
-    const animation = animationConfig['undead-anim1-shadow2'];
+    } | undefined;
+    const animation = animationConfig?.['undead-anim1-shadow2']
+      ?? { frameWidth: 112, frameHeight: 128, frames: 6, frameDurationMs: 160 };
 
-    if (!this.anims.exists('world2-undead-anim1-loop')) {
+    if (this.textures.exists('world2-undead-anim1') && !this.anims.exists('world2-undead-anim1-loop')) {
       this.anims.create({
         key: 'world2-undead-anim1-loop',
         frames: this.anims.generateFrameNumbers('world2-undead-anim1', { start: 0, end: animation.frames - 1 }),
