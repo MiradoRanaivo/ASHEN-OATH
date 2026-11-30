@@ -78,12 +78,12 @@ export class PreloadScene extends Phaser.Scene {
 
     if (this.missing.length > 0) {
       this.status.setText(`RESSOURCES MANQUANTES : ${this.missing.join(', ')}`).setColor('#c96b6b');
-      this.time.delayedCall(2800, () => this.scene.start('GameScene'));
+      this.time.delayedCall(2800, () => this.scene.start('WorldTwoScene'));
       return;
     }
 
     this.status.setText('PRÊT');
-    // Le lancement normal du jeu doit ouvrir le Monde 1.
-    this.scene.start('GameScene');
+    // Le lancement normal du jeu commence directement dans le Monde 2.
+    this.scene.start('WorldTwoScene');
   }
 }
