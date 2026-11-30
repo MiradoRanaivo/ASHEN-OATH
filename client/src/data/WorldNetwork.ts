@@ -157,7 +157,7 @@ export const createInitialWorldProgress = (): WorldProgress => ({
   defeatedBosses: [],
   activatedAltars: [],
   discoveredPassages: [],
-  visitedRooms: ['w1-gate'],
+  visitedRooms: ['w2-roots-entry'],
 });
 
 export const hasDefeatedBoss = (progress: WorldProgress, world: WorldId): boolean =>
