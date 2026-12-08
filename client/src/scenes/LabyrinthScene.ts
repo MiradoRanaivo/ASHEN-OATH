@@ -4,6 +4,7 @@ import { Player } from '../entities/Player';
 import { Hud } from '../ui/Hud';
 import { PauseMenu } from '../ui/PauseMenu';
 import { WORLD_ART_PROFILES, WORLD_ART_ORDER } from '../data/WorldArtProfiles';
+import { WORLD_LABYRINTH } from '../data/WorldLabyrinthLayout';
 import {
   createGameSnapshot,
   loadLocalGameSnapshot,
@@ -49,7 +50,6 @@ export class LabyrinthScene extends Phaser.Scene {
   private checkpointFeedbackUntil = 0;
   private worldIndex = 0;
   private collidingLayers: Phaser.Tilemaps.TilemapLayer[] = [];
-  private readonly segmentKeys = ['exploration', 'combat', 'boss', 'transition'] as const;
 
   constructor() {
     super('LabyrinthScene');
@@ -200,9 +200,14 @@ export class LabyrinthScene extends Phaser.Scene {
 
     const number = this.worldIndex + 1;
     const tileTexture = `labyrinth-tiles-${number}`;
+    const worldLayout = WORLD_LABYRINTH[this.worldIndex];
     let originX = 0;
-    this.segmentKeys.forEach((segment, segmentIndex) => {
-      const key = `labyrinth-${number}-${segment === 'boss' ? 'boss' : segment}`;
+
+    // L'ordre des segments doit suivre la définition du monde :
+    // le monde 3 place la transition avant l'arène du boss, contrairement au monde 1.
+    worldLayout.segments.forEach((segment, segmentIndex) => {
+      const mapSegment = segment.id === 'boss-arena' ? 'boss' : segment.id;
+      const key = `labyrinth-${number}-${mapSegment}`;
       this.embedExternalTileset(key, number);
       const tilemap = this.make.tilemap({ key });
       const name = (tilemap.tilesets[0]?.name ?? `world_${String(number).padStart(2, '0')}_tileset`);
@@ -237,7 +242,7 @@ export class LabyrinthScene extends Phaser.Scene {
         }
       }
 
-      originX += segment === 'boss' ? BOSS_WIDTH : SEGMENT_WIDTH;
+      originX += segment.width;
     });
   }
 
@@ -281,10 +286,14 @@ export class LabyrinthScene extends Phaser.Scene {
         continue;
       }
 
-      this.add.tileSprite(0, 0, WORLD_WIDTH, 896, layer.key)
+      const backdrop = this.add.tileSprite(0, 0, WORLD_WIDTH, 896, layer.key)
         .setOrigin(0, 0)
         .setScrollFactor(layer.factor)
         .setDepth(layer.depth);
+
+      // Conserver les dimensions natives du décor : TileSprite répète l'image
+      // au lieu de l'étirer sur toute la largeur du monde.
+      backdrop.setTileScale(1, 1);
     }
   }
 
