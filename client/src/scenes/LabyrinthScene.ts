@@ -192,7 +192,11 @@ export class LabyrinthScene extends Phaser.Scene {
     this.add.rectangle(WORLD_WIDTH / 2, 448, WORLD_WIDTH, 896, profile.palette.skyBottom)
       .setDepth(-30)
       .setScrollFactor(1);
-    this.createBackdrop(profile.palette);
+    if (this.worldIndex === 2) {
+      this.createSunkenDepthsBackdrop(profile.scrollFactors);
+    } else {
+      this.createBackdrop(profile.palette);
+    }
 
     const number = this.worldIndex + 1;
     const tileTexture = `labyrinth-tiles-${number}`;
@@ -257,6 +261,31 @@ export class LabyrinthScene extends Phaser.Scene {
       ...externalTileset,
       firstgid: (tileset.firstgid as number | undefined) ?? 1,
     }));
+  }
+
+  /**
+   * Décor en trois plans pour The Sunken Depths.
+   * Les images sont répétées sur toute la zone jouable et défilent à des
+   * vitesses différentes pour retrouver la profondeur visuelle des mondes 1 et 2.
+   */
+  private createSunkenDepthsBackdrop(scrollFactors: typeof WORLD_ART_PROFILES.sunkenDepths.scrollFactors): void {
+    const layers = [
+      { key: 'sunken-depths-bg-far', factor: scrollFactors.far, depth: -30 },
+      { key: 'sunken-depths-bg-middle', factor: scrollFactors.middle, depth: -25 },
+      { key: 'sunken-depths-bg-near', factor: scrollFactors.near, depth: -20 },
+    ] as const;
+
+    for (const layer of layers) {
+      if (!this.textures.exists(layer.key)) {
+        console.warn(`[LabyrinthScene] Décor manquant : ${layer.key}`);
+        continue;
+      }
+
+      this.add.tileSprite(0, 0, WORLD_WIDTH, 896, layer.key)
+        .setOrigin(0, 0)
+        .setScrollFactor(layer.factor)
+        .setDepth(layer.depth);
+    }
   }
 
   private createBackdrop(palette: typeof WORLD_ART_PROFILES.forsakenKingdom.palette): void {
