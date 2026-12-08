@@ -1,0 +1,32 @@
+{
+  "worldId": "world_01_forsaken_kingdom",
+  "name": "The Forsaken Kingdom",
+  "bossId": "BOSS_01_THE_ASHEN_COLOSSUS",
+  "arenaLandmark": "Bastion Effondré du Roi Cendré",
+  "scrollFactors": {
+    "far": 0.15,
+    "middle": 0.4,
+    "near": 0.7,
+    "gameplay": 1
+  },
+  "palette": {
+    "outline": "#0A0A0D",
+    "skyTop": "#12151E",
+    "skyBottom": "#262B36",
+    "farSilhouette": "#1B1F29",
+    "midSilhouette": "#2A2D34",
+    "nearSilhouette": "#17181C",
+    "stoneDark": "#262426",
+    "stoneMid": "#433F42",
+    "stoneLight": "#6A6568",
+    "stoneHighlight": "#969092",
+    "earthDark": "#231A16",
+    "earthMid": "#3C2C24",
+    "surfaceAccent": "#78716C",
+    "surfaceGlow": "#D97706",
+    "hazardDark": "#451A03",
+    "hazardBright": "#EA580C",
+    "foliageDark": "#292524",
+    "foliageLight": "#57534E"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "frameWidth": 64,
+  "frameHeight": 128,
+  "elements": [
+    "twisted_tree",
+    "giant_roots",
+    "glowing_mushrooms_crystals",
+    "rocks_tombstones",
+    "hanging_vines"
+  ]
+}

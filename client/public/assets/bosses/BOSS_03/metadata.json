@@ -1,0 +1,162 @@
+{
+  "game": "ASHEN OATH",
+  "bossId": "BOSS_03_THE_FALLEN_WARDEN",
+  "bossCode": "BOSS 03",
+  "name": "The Fallen Warden",
+  "tier": "Large Boss",
+  "pixelArtSpec": {
+    "antiAliasing": false,
+    "transparentBackground": true,
+    "nativeGrid": "128x128",
+    "exportedFrameSize": "256x256"
+  },
+  "spriteSheets": {
+    "idle": {
+      "file": "idle.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 8,
+      "loop": true,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 76,
+        "offsetY": 48,
+        "width": 104,
+        "height": 188
+      },
+      "animationTitle": "Bastion Guard"
+    },
+    "movement": {
+      "file": "movement.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 9,
+      "loop": true,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 76,
+        "offsetY": 48,
+        "width": 104,
+        "height": 188
+      },
+      "animationTitle": "Iron March"
+    },
+    "attack_01": {
+      "file": "attack_01.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 76,
+        "offsetY": 48,
+        "width": 104,
+        "height": 188
+      },
+      "animationTitle": "Royal Greatsword Thrust"
+    },
+    "attack_02": {
+      "file": "attack_02.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 76,
+        "offsetY": 48,
+        "width": 104,
+        "height": 188
+      },
+      "animationTitle": "Tower Shield Slam"
+    },
+    "special_attack": {
+      "file": "special_attack.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 11,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 76,
+        "offsetY": 48,
+        "width": 104,
+        "height": 188
+      },
+      "animationTitle": "Oathbreaker Judgment"
+    },
+    "damage": {
+      "file": "damage.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 4,
+      "rows": 1,
+      "columns": 4,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 76,
+        "offsetY": 48,
+        "width": 104,
+        "height": 188
+      },
+      "animationTitle": "Deflected Stagger"
+    },
+    "death": {
+      "file": "death.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 9,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 76,
+        "offsetY": 48,
+        "width": 104,
+        "height": 188
+      },
+      "animationTitle": "Kneel of the Fallen"
+    }
+  }
+}

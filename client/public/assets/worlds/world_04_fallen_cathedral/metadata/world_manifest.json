@@ -1,0 +1,32 @@
+{
+  "worldId": "world_04_fallen_cathedral",
+  "name": "The Fallen Cathedral",
+  "bossId": "BOSS_04_THE_ABYSSAL_DEVOURER",
+  "arenaLandmark": "Maître-Autel Profané de la Nef",
+  "scrollFactors": {
+    "far": 0.14,
+    "middle": 0.4,
+    "near": 0.7,
+    "gameplay": 1
+  },
+  "palette": {
+    "outline": "#05070D",
+    "skyTop": "#080C1A",
+    "skyBottom": "#161F38",
+    "farSilhouette": "#0E1529",
+    "midSilhouette": "#1A2442",
+    "nearSilhouette": "#0A0F1F",
+    "stoneDark": "#141B2B",
+    "stoneMid": "#27334D",
+    "stoneLight": "#46587D",
+    "stoneHighlight": "#748AB8",
+    "earthDark": "#1E1418",
+    "earthMid": "#381D24",
+    "surfaceAccent": "#B45309",
+    "surfaceGlow": "#FBBF24",
+    "hazardDark": "#450A0A",
+    "hazardBright": "#DC2626",
+    "foliageDark": "#1E3A8A",
+    "foliageLight": "#CA8A04"
+  }
+}

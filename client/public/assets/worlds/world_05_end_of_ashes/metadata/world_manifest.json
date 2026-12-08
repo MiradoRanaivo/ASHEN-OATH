@@ -1,0 +1,32 @@
+{
+  "worldId": "world_05_end_of_ashes",
+  "name": "The End of Ashes",
+  "bossId": "BOSS_05_THE_LAST_JUDGMENT",
+  "arenaLandmark": "Sanctuaire Brisé du Dernier Jugement",
+  "scrollFactors": {
+    "far": 0.16,
+    "middle": 0.42,
+    "near": 0.72,
+    "gameplay": 1
+  },
+  "palette": {
+    "outline": "#050406",
+    "skyTop": "#0A0608",
+    "skyBottom": "#2B0B10",
+    "farSilhouette": "#17080B",
+    "midSilhouette": "#260E12",
+    "nearSilhouette": "#0D0507",
+    "stoneDark": "#181416",
+    "stoneMid": "#30282B",
+    "stoneLight": "#54484C",
+    "stoneHighlight": "#85757A",
+    "earthDark": "#1A0D0E",
+    "earthMid": "#361416",
+    "surfaceAccent": "#CA8A04",
+    "surfaceGlow": "#FEF08A",
+    "hazardDark": "#7F1D1D",
+    "hazardBright": "#EF4444",
+    "foliageDark": "#450A0A",
+    "foliageLight": "#D97706"
+  }
+}

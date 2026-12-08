@@ -71,6 +71,18 @@ export class PreloadScene extends Phaser.Scene {
 
     this.load.json('world2-animation-config', 'assets/world2/animations/animations.json');
     this.load.json('world2-collision-config', 'assets/world2/collisions.json');
+
+    const worlds = ['world_01_forsaken_kingdom', 'world_02_blighted_forest', 'world_03_sunken_depths', 'world_04_fallen_cathedral', 'world_05_end_of_ashes'];
+    worlds.forEach((world, index) => {
+      const number = index + 1;
+      const base = `assets/worlds/${world}`;
+      this.load.image(`labyrinth-tiles-${number}`, `${base}/tilesets/terrain_tileset_32x32.png`);
+      this.load.json(`labyrinth-tileset-${number}`, `${base}/tilesets/terrain_tileset.tsx.json`);
+      this.load.tilemapTiledJSON(`labyrinth-${number}-exploration`, `${base}/metadata/exploration_map.json`);
+      this.load.tilemapTiledJSON(`labyrinth-${number}-combat`, `${base}/metadata/combat_map.json`);
+      this.load.tilemapTiledJSON(`labyrinth-${number}-transition`, `${base}/metadata/transition_map.json`);
+      this.load.tilemapTiledJSON(`labyrinth-${number}-boss`, `${base}/boss_arena/boss_arena_map.json`);
+    });
   }
 
   create(): void {
@@ -78,12 +90,12 @@ export class PreloadScene extends Phaser.Scene {
 
     if (this.missing.length > 0) {
       this.status.setText(`RESSOURCES MANQUANTES : ${this.missing.join(', ')}`).setColor('#c96b6b');
-      this.time.delayedCall(2800, () => this.scene.start('GameScene'));
+      this.time.delayedCall(2800, () => this.scene.start('WorldTwoScene'));
       return;
     }
 
     this.status.setText('PRÊT');
-    // Le lancement normal du jeu doit ouvrir le Monde 1.
-    this.scene.start('GameScene');
+    // Le prototype principal affiche directement le labyrinthe complet.
+    this.scene.start('LabyrinthScene');
   }
 }

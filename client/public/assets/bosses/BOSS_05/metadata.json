@@ -1,0 +1,162 @@
+{
+  "game": "ASHEN OATH",
+  "bossId": "BOSS_05_THE_LAST_JUDGMENT",
+  "bossCode": "BOSS 05",
+  "name": "The Last Judgment",
+  "tier": "Giant Final Boss",
+  "pixelArtSpec": {
+    "antiAliasing": false,
+    "transparentBackground": true,
+    "nativeGrid": "192x192",
+    "exportedFrameSize": "384x384"
+  },
+  "spriteSheets": {
+    "idle": {
+      "file": "idle.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 8,
+      "loop": true,
+      "origin": {
+        "x": 192,
+        "y": 364
+      },
+      "collisionBox": {
+        "offsetX": 108,
+        "offsetY": 64,
+        "width": 168,
+        "height": 292
+      },
+      "animationTitle": "Sovereign Dominion"
+    },
+    "movement": {
+      "file": "movement.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 9,
+      "loop": true,
+      "origin": {
+        "x": 192,
+        "y": 364
+      },
+      "collisionBox": {
+        "offsetX": 108,
+        "offsetY": 64,
+        "width": 168,
+        "height": 292
+      },
+      "animationTitle": "Serpentine Glide"
+    },
+    "attack_01": {
+      "file": "attack_01.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 192,
+        "y": 364
+      },
+      "collisionBox": {
+        "offsetX": 108,
+        "offsetY": 64,
+        "width": 168,
+        "height": 292
+      },
+      "animationTitle": "Judgment Halo Slash"
+    },
+    "attack_02": {
+      "file": "attack_02.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 192,
+        "y": 364
+      },
+      "collisionBox": {
+        "offsetX": 108,
+        "offsetY": 64,
+        "width": 168,
+        "height": 292
+      },
+      "animationTitle": "Seraphic Wing Sweep"
+    },
+    "special_attack": {
+      "file": "special_attack.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 11,
+      "loop": false,
+      "origin": {
+        "x": 192,
+        "y": 364
+      },
+      "collisionBox": {
+        "offsetX": 108,
+        "offsetY": 64,
+        "width": 168,
+        "height": 292
+      },
+      "animationTitle": "Final Verdict Cataclysm"
+    },
+    "damage": {
+      "file": "damage.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "frames": 4,
+      "rows": 1,
+      "columns": 4,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 192,
+        "y": 364
+      },
+      "collisionBox": {
+        "offsetX": 108,
+        "offsetY": 64,
+        "width": 168,
+        "height": 292
+      },
+      "animationTitle": "Shattered Relic"
+    },
+    "death": {
+      "file": "death.png",
+      "frameWidth": 384,
+      "frameHeight": 384,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 9,
+      "loop": false,
+      "origin": {
+        "x": 192,
+        "y": 364
+      },
+      "collisionBox": {
+        "offsetX": 108,
+        "offsetY": 64,
+        "width": 168,
+        "height": 292
+      },
+      "animationTitle": "Apotheosis Shatter"
+    }
+  }
+}

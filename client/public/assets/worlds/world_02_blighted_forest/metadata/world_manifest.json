@@ -1,0 +1,32 @@
+{
+  "worldId": "world_02_blighted_forest",
+  "name": "The Blighted Forest",
+  "bossId": "BOSS_02_THE_HOLLOW_ABOMINATION",
+  "arenaLandmark": "Clairière de l’Arbre-Cœur Putréfié",
+  "scrollFactors": {
+    "far": 0.12,
+    "middle": 0.38,
+    "near": 0.72,
+    "gameplay": 1
+  },
+  "palette": {
+    "outline": "#060B0A",
+    "skyTop": "#091514",
+    "skyBottom": "#122926",
+    "farSilhouette": "#0D1E1D",
+    "midSilhouette": "#15312D",
+    "nearSilhouette": "#0B1816",
+    "stoneDark": "#1C191E",
+    "stoneMid": "#322936",
+    "stoneLight": "#4C3D52",
+    "stoneHighlight": "#725D7A",
+    "earthDark": "#1A130F",
+    "earthMid": "#332319",
+    "surfaceAccent": "#0F766E",
+    "surfaceGlow": "#A3E635",
+    "hazardDark": "#3B0764",
+    "hazardBright": "#84CC16",
+    "foliageDark": "#064E3B",
+    "foliageLight": "#14B8A6"
+  }
+}

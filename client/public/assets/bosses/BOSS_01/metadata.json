@@ -1,0 +1,162 @@
+{
+  "game": "ASHEN OATH",
+  "bossId": "BOSS_01_THE_ASHEN_COLOSSUS",
+  "bossCode": "BOSS 01",
+  "name": "The Ashen Colossus",
+  "tier": "Large Boss",
+  "pixelArtSpec": {
+    "antiAliasing": false,
+    "transparentBackground": true,
+    "nativeGrid": "128x128",
+    "exportedFrameSize": "256x256"
+  },
+  "spriteSheets": {
+    "idle": {
+      "file": "idle.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 8,
+      "loop": true,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 72,
+        "offsetY": 54,
+        "width": 112,
+        "height": 182
+      },
+      "animationTitle": "Ember Breathing"
+    },
+    "movement": {
+      "file": "movement.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 9,
+      "loop": true,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 72,
+        "offsetY": 54,
+        "width": 112,
+        "height": 182
+      },
+      "animationTitle": "Stone Stomp"
+    },
+    "attack_01": {
+      "file": "attack_01.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 72,
+        "offsetY": 54,
+        "width": 112,
+        "height": 182
+      },
+      "animationTitle": "Corrupted Cleave"
+    },
+    "attack_02": {
+      "file": "attack_02.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 8,
+      "rows": 1,
+      "columns": 8,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 72,
+        "offsetY": 54,
+        "width": 112,
+        "height": 182
+      },
+      "animationTitle": "Molten Earthshaker"
+    },
+    "special_attack": {
+      "file": "special_attack.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 11,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 72,
+        "offsetY": 54,
+        "width": 112,
+        "height": 182
+      },
+      "animationTitle": "Ashen Cataclysm"
+    },
+    "damage": {
+      "file": "damage.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 4,
+      "rows": 1,
+      "columns": 4,
+      "suggestedFps": 12,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 72,
+        "offsetY": 54,
+        "width": 112,
+        "height": 182
+      },
+      "animationTitle": "Armor Fracture"
+    },
+    "death": {
+      "file": "death.png",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": 10,
+      "rows": 1,
+      "columns": 10,
+      "suggestedFps": 9,
+      "loop": false,
+      "origin": {
+        "x": 128,
+        "y": 240
+      },
+      "collisionBox": {
+        "offsetX": 72,
+        "offsetY": 54,
+        "width": 112,
+        "height": 182
+      },
+      "animationTitle": "Cinder Collapse"
+    }
+  }
+}

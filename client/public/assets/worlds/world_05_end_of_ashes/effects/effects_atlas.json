@@ -1,0 +1,10 @@
+{
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "columns": 8,
+  "rows": {
+    "0": "brazier_flame",
+    "1": "ambient_ash_spores",
+    "2": "glowing_runes"
+  }
+}

@@ -6,32 +6,60 @@ import { PauseMenu } from '../ui/PauseMenu';
 
 const TILE = 16;
 const GROUND_SEGMENT = 16;
-const SPAWN_POINT = { x: 60, y: VIEW.groundY };
+const WORLD_WIDTH = 6240;
+const SPAWN_POINT = { x: 72, y: VIEW.groundY };
 const FLOOR_TOP = VIEW.groundY;
+/**
+ * Corniches de la forêt : elles sont regroupées en trois ensembles lisibles.
+ * La cime forme une montée, les racines une galerie basse, puis le nid
+ * conserve une approche plus ouverte pour laisser respirer l'arène du boss.
+ */
 const WORLD_PLATFORMS = [
-  { x: 190, y: 222, width: 104 },
-  { x: 335, y: 207, width: 112 },
-  { x: 485, y: 220, width: 104 },
-  { x: 635, y: 198, width: 112 },
-  { x: 785, y: 216, width: 104 },
-  { x: 935, y: 194, width: 112 },
-  { x: 1085, y: 212, width: 104 },
-  { x: 1235, y: 190, width: 112 },
-  { x: 1385, y: 210, width: 104 },
-  { x: 1535, y: 188, width: 112 },
-  { x: 1685, y: 210, width: 104 },
-  { x: 1835, y: 192, width: 112 },
-  { x: 1980, y: 214, width: 96 },
+  // Lisière des Racines.
+  { x: 360, y: 220, width: 176 },
+  { x: 520, y: 198, width: 144 },
+  { x: 720, y: 218, width: 192 },
+  { x: 900, y: 190, width: 160 },
+  // Carrefour du Cœur Malade.
+  { x: 1240, y: 220, width: 192 },
+  { x: 1420, y: 194, width: 160 },
+  { x: 1600, y: 166, width: 176 },
+  { x: 1800, y: 194, width: 192 },
+  { x: 1980, y: 220, width: 160 },
+  // Sanctuaires Suspendus : progression haute en gradins.
+  { x: 2260, y: 220, width: 176 },
+  { x: 2420, y: 190, width: 160 },
+  { x: 2580, y: 160, width: 176 },
+  { x: 2760, y: 132, width: 144 },
+  { x: 2940, y: 164, width: 192 },
+  { x: 3120, y: 198, width: 160 },
+  // Gouffre des Racines.
+  { x: 3420, y: 220, width: 192 },
+  { x: 3620, y: 206, width: 160 },
+  { x: 3820, y: 224, width: 192 },
+  { x: 4020, y: 198, width: 176 },
+  { x: 4220, y: 220, width: 160 },
+  // Nid de l'Abomination.
+  { x: 4580, y: 220, width: 192 },
+  { x: 4800, y: 204, width: 176 },
+  { x: 5020, y: 220, width: 208 },
+  { x: 5260, y: 210, width: 192 },
+  { x: 5500, y: 224, width: 240 },
 ] as const;
 
-const GROUND_RELIEF = [0, 0, -2, -4, -2, 0, 2, 0, -2, -4, -2, 0, 2, 0, -2, -4] as const;
+const GROUND_RELIEF = [
+  0, 0, -1, -3, -2, 1, 2, 0,
+  -2, -4, -3, 0, 2, 1, -1, -2,
+  -4, -2, 1, 3, 2, 0, -1, -3,
+  -2, 0, 2, 1, -1, -3, -2, 0,
+] as const;
 const groundYAt = (x: number): number => FLOOR_TOP + GROUND_RELIEF[Math.floor(Math.max(0, x) / 128) % GROUND_RELIEF.length];
 
 /**
- * Monde 2 — niveau latéral construit en tuiles de décor dessinées.
- * Les spritesheets top-down du pack Undead/Cursed ne sont volontairement
- * plus utilisés comme une grille de plateformes : leurs frames ne forment
- * pas un tileset side-scroller ordonné.
+ * Monde 2 — terrain latéral en relief, avec corniches regroupées par zones.
+ * Les frames top-down du pack Undead/Cursed restent des éléments de décor :
+ * les collisions sont définies séparément pour éviter de traiter chaque frame
+ * d'un atlas comme une tuile de sol interchangeable.
  */
 export class WorldTwoScene extends Phaser.Scene {
   private player!: Player;
@@ -56,10 +84,11 @@ export class WorldTwoScene extends Phaser.Scene {
   create(): void {
     const animationConfig = this.cache.json.get('world2-animation-config') as {
       'undead-anim1-shadow2': { frameWidth: number; frameHeight: number; frames: number; frameDurationMs: number }
-    };
-    const animation = animationConfig['undead-anim1-shadow2'];
+    } | undefined;
+    const animation = animationConfig?.['undead-anim1-shadow2']
+      ?? { frameWidth: 112, frameHeight: 128, frames: 6, frameDurationMs: 160 };
 
-    if (!this.anims.exists('world2-undead-anim1-loop')) {
+    if (this.textures.exists('world2-undead-anim1') && !this.anims.exists('world2-undead-anim1-loop')) {
       this.anims.create({
         key: 'world2-undead-anim1-loop',
         frames: this.anims.generateFrameNumbers('world2-undead-anim1', { start: 0, end: animation.frames - 1 }),
@@ -68,8 +97,8 @@ export class WorldTwoScene extends Phaser.Scene {
       });
     }
 
-    this.physics.world.setBounds(0, 0, VIEW.worldWidth, VIEW.height);
-    this.cameras.main.setBounds(0, 0, VIEW.worldWidth, VIEW.height);
+    this.physics.world.setBounds(0, 0, WORLD_WIDTH, VIEW.height);
+    this.cameras.main.setBounds(0, 0, WORLD_WIDTH, VIEW.height);
     this.cameras.main.setBackgroundColor(0x10111a);
 
     this.createBackdrop();
@@ -99,7 +128,7 @@ export class WorldTwoScene extends Phaser.Scene {
   private createBackdrop(): void {
     const bg = this.add.graphics().setDepth(DEPTH.backdrop - 4);
     bg.fillGradientStyle(0x111522, 0x111522, 0x25202b, 0x25202b, 1);
-    bg.fillRect(0, 0, VIEW.worldWidth, VIEW.height);
+    bg.fillRect(0, 0, WORLD_WIDTH, VIEW.height);
 
     // Lueur lunaire et halo.
     bg.fillStyle(0xb8b4a5, 0.035);
@@ -111,17 +140,16 @@ export class WorldTwoScene extends Phaser.Scene {
 
     // Crêtes lointaines : silhouettes larges, volontairement peu contrastées.
     bg.fillStyle(0x1a1b27, 1);
-    bg.fillPoints([
-      { x: 0, y: 174 }, { x: 130, y: 112 }, { x: 245, y: 164 },
-      { x: 390, y: 104 }, { x: 540, y: 160 }, { x: 700, y: 118 },
-      { x: 865, y: 165 }, { x: 1030, y: 105 }, { x: 1190, y: 164 },
-      { x: 1370, y: 112 }, { x: 1530, y: 160 }, { x: 1710, y: 106 },
-      { x: 1880, y: 162 }, { x: 2080, y: 118 }, { x: 2080, y: 270 }, { x: 0, y: 270 },
-    ], true);
+    const ridgePoints: Phaser.Geom.Point[] = [];
+    for (let x = 0, i = 0; x <= WORLD_WIDTH; x += 130, i += 1) {
+      ridgePoints.push(new Phaser.Geom.Point(x, 112 + ((i * 37) % 58)));
+    }
+    ridgePoints.push(new Phaser.Geom.Point(WORLD_WIDTH, 270), new Phaser.Geom.Point(0, 270));
+    bg.fillPoints(ridgePoints, true);
 
     // Pins et branches mortes au second plan.
     const trees = this.add.graphics().setDepth(DEPTH.backdrop - 2);
-    for (let x = 90, i = 0; x < VIEW.worldWidth; x += 185, i += 1) {
+    for (let x = 90, i = 0; x < WORLD_WIDTH; x += 185, i += 1) {
       const baseY = 232 + (i % 3) * 5;
       const height = 76 + (i % 4) * 15;
       trees.lineStyle(5, 0x171820, 1);
@@ -138,12 +166,12 @@ export class WorldTwoScene extends Phaser.Scene {
     // Brume basse, non interactive.
     const mist = this.add.graphics().setDepth(DEPTH.backdrop - 1);
     mist.fillStyle(0x8b8790, 0.045);
-    for (let x = 0; x < VIEW.worldWidth; x += 240) {
+    for (let x = 0; x < WORLD_WIDTH; x += 240) {
       mist.fillEllipse(x + 100, 224, 210, 28);
     }
 
     // Un léger voile sombre conserve la lisibilité du personnage et du HUD.
-    this.add.rectangle(0, 0, VIEW.worldWidth, VIEW.height, 0x090912, 0.12)
+    this.add.rectangle(0, 0, WORLD_WIDTH, VIEW.height, 0x090912, 0.12)
       .setOrigin(0)
       .setDepth(DEPTH.backdrop + 1);
   }
@@ -158,13 +186,14 @@ export class WorldTwoScene extends Phaser.Scene {
     }
 
     this.addWorldProps();
+    this.createForestLandmarks();
   }
 
   private createNaturalGround(): void {
     const ground = this.add.graphics().setDepth(DEPTH.platform - 0.2);
-    const topPoints: Phaser.Geom.Point[] = [{ x: 0, y: groundYAt(0) }];
+    const topPoints: Phaser.Geom.Point[] = [new Phaser.Geom.Point(0, groundYAt(0))];
 
-    for (let x = 0; x <= VIEW.worldWidth; x += GROUND_SEGMENT) {
+    for (let x = 0; x <= WORLD_WIDTH; x += GROUND_SEGMENT) {
       const top = groundYAt(x);
       const bodyHeight = VIEW.height - top + 18;
       const collider = this.add.rectangle(
@@ -179,7 +208,7 @@ export class WorldTwoScene extends Phaser.Scene {
       (collider.body as Phaser.Physics.Arcade.StaticBody).updateFromGameObject();
       topPoints.push(new Phaser.Geom.Point(x, top));
     }
-    topPoints.push(new Phaser.Geom.Point(VIEW.worldWidth, VIEW.height + 24));
+    topPoints.push(new Phaser.Geom.Point(WORLD_WIDTH, VIEW.height + 24));
     topPoints.push(new Phaser.Geom.Point(0, VIEW.height + 24));
 
     ground.fillStyle(0x24232b, 1);
@@ -196,14 +225,14 @@ export class WorldTwoScene extends Phaser.Scene {
     for (let row = 0; row < 3; row += 1) {
       const y = 258 + row * 5;
       ground.lineStyle(1, row === 0 ? 0x4a4549 : 0x302d35, 0.9);
-      for (let x = 0; x < VIEW.worldWidth; x += 64) {
+      for (let x = 0; x < WORLD_WIDTH; x += 64) {
         const skip = ((x / 64 + row * 3) % 5) === 0;
         if (!skip) ground.lineBetween(x + 4, y, x + 42 + ((x / 64) % 3) * 5, y + (row % 2));
       }
     }
 
     // Bord supérieur érodé et petits éclats minéraux.
-    for (let x = 8; x < VIEW.worldWidth; x += 24) {
+    for (let x = 8; x < WORLD_WIDTH; x += 24) {
       const y = groundYAt(x);
       const variation = (x * 13) % 9;
       ground.fillStyle(variation % 2 ? 0x777064 : 0x625d58, 0.95);
@@ -223,7 +252,7 @@ export class WorldTwoScene extends Phaser.Scene {
   /** Pierres, fissures et herbes mortes posées sur la surface réelle du terrain. */
   private addGroundDetails(): void {
     const detail = this.add.graphics().setDepth(DEPTH.platform + 0.15);
-    for (let x = 34; x < VIEW.worldWidth - 20; x += 47) {
+    for (let x = 34; x < WORLD_WIDTH - 20; x += 47) {
       const y = groundYAt(x);
       const seed = (x * 37) % 17;
       if (seed % 3 === 0) {
@@ -336,6 +365,16 @@ export class WorldTwoScene extends Phaser.Scene {
       { x: 1450, atlas: 'world2-undead-atlas', frame: 'broken_tree_shadow3_1', scale: 0.9, depthOffset: -0.1 },
       { x: 1770, atlas: 'world2-undead-atlas', frame: 'ruin_shadow2_1', scale: 0.84 },
       { x: 1990, atlas: 'world2-undead-atlas', frame: 'dead_tree_shadow3_1', scale: 0.82 },
+      { x: 2320, atlas: 'world2-undead-atlas', frame: 'broken_tree_shadow2_1', scale: 1.02, depthOffset: -0.1 },
+      { x: 2700, atlas: 'world2-undead-atlas', frame: 'ruin_shadow1_1', scale: 0.92 },
+      { x: 3090, atlas: 'world2-undead-atlas', frame: 'dead_tree_shadow1_1', scale: 0.98, depthOffset: -0.1 },
+      { x: 3470, atlas: 'world2-undead-atlas', frame: 'broken_tree_shadow3_1', scale: 1.05, depthOffset: -0.1 },
+      { x: 3860, atlas: 'world2-undead-atlas', frame: 'ruin_shadow2_1', scale: 0.94 },
+      { x: 4260, atlas: 'world2-undead-atlas', frame: 'dead_tree_shadow3_1', scale: 0.92 },
+      { x: 4660, atlas: 'world2-undead-atlas', frame: 'broken_tree_shadow2_1', scale: 0.9, depthOffset: -0.1 },
+      { x: 5060, atlas: 'world2-undead-atlas', frame: 'ruin_shadow1_1', scale: 0.9 },
+      { x: 5460, atlas: 'world2-undead-atlas', frame: 'dead_tree_shadow1_1', scale: 1.02, depthOffset: -0.1 },
+      { x: 5900, atlas: 'world2-undead-atlas', frame: 'broken_tree_shadow3_1', scale: 0.96, depthOffset: -0.1 },
 
       // Débris minéraux discrets : aucune chair suspendue ni cristal lumineux.
       { x: 315, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.62 },
@@ -344,6 +383,17 @@ export class WorldTwoScene extends Phaser.Scene {
       { x: 1290, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.64 },
       { x: 1620, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.7 },
       { x: 1900, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.66 },
+      { x: 2250, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.72 },
+      { x: 2600, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.66 },
+      { x: 2950, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.7 },
+      { x: 3300, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.64 },
+      { x: 3650, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.72 },
+      { x: 4000, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.66 },
+      { x: 4350, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.7 },
+      { x: 4700, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.66 },
+      { x: 5050, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.72 },
+      { x: 5400, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.66 },
+      { x: 5750, atlas: 'world2-undead-atlas', frame: 'rock_shadow2_1', scale: 0.7 },
     ];
 
     for (const prop of props) {
@@ -359,6 +409,91 @@ export class WorldTwoScene extends Phaser.Scene {
     }
   }
 
+  /** Repères visuels pour rendre lisibles les différentes zones de la forêt. */
+  private createForestLandmarks(): void {
+    const labels = [
+      { x: 430, title: 'LISIÈRE DES RACINES' },
+      { x: 1510, title: 'CARREFOUR DU CŒUR MALADE' },
+      { x: 2760, title: 'SANCTUAIRES SUSPENDUS' },
+      { x: 3820, title: 'GOUFFRE DES RACINES' },
+      { x: 5200, title: 'NID DE L’ABOMINATION' },
+    ];
+    for (const item of labels) {
+      this.add.text(item.x, 34, item.title, {
+        fontFamily: 'Georgia, serif', fontSize: '8px', color: '#c1b49a',
+        stroke: '#111019', strokeThickness: 3, letterSpacing: 1,
+      }).setOrigin(0.5).setDepth(DEPTH.prop + 2);
+    }
+
+    // Le Cœur malade : tronc noueux, racines ouvertes et sève rouge sombre.
+    const heart = this.add.graphics().setDepth(DEPTH.prop - 0.25);
+    heart.fillStyle(0x171820, 1);
+    heart.fillPoints([
+      { x: 1450, y: 250 }, { x: 1460, y: 190 }, { x: 1490, y: 150 },
+      { x: 1520, y: 130 }, { x: 1550, y: 155 }, { x: 1570, y: 205 }, { x: 1590, y: 250 },
+    ], true);
+    heart.lineStyle(7, 0x25252a, 1);
+    heart.lineBetween(1515, 245, 1500, 192);
+    heart.lineBetween(1500, 192, 1468, 165);
+    heart.lineBetween(1530, 244, 1550, 190);
+    heart.lineBetween(1550, 190, 1580, 166);
+    heart.lineStyle(2, 0x5b342f, 0.9);
+    heart.lineBetween(1510, 210, 1530, 180);
+    heart.lineBetween(1530, 180, 1518, 157);
+    heart.fillStyle(0x7b392f, 0.48);
+    heart.fillCircle(1520, 180, 10);
+
+    // Arches de racines et pierres dressées marquent les passages entre zones.
+    for (const x of [980, 2140, 3340, 4440, 5700]) {
+      const arch = this.add.graphics().setDepth(DEPTH.prop - 0.15);
+      arch.lineStyle(8, 0x24232a, 1);
+      arch.beginPath();
+      arch.moveTo(x - 34, 250);
+      arch.lineTo(x - 28, 205);
+      arch.lineTo(x, 174);
+      arch.lineTo(x + 28, 205);
+      arch.lineTo(x + 34, 250);
+      arch.strokePath();
+      arch.lineStyle(2, 0x4d493e, 0.8);
+      arch.lineBetween(x - 25, 220, x - 2, 188);
+      arch.lineBetween(x + 2, 188, x + 25, 220);
+    }
+
+    // Champignons pâles, pierres tombales et racines au bord du chemin.
+    const detail = this.add.graphics().setDepth(DEPTH.prop + 0.2);
+    for (let x = 180; x < WORLD_WIDTH - 80; x += 118) {
+      const seed = Math.floor(x / 118);
+      if (seed % 3 === 0) {
+        detail.lineStyle(2, 0x4a4b3e, 0.9);
+        detail.lineBetween(x, 248, x - 3, 232);
+        detail.lineStyle(3, 0x8a8870, 0.75);
+        detail.lineBetween(x - 3, 234, x - 10, 231);
+        detail.lineBetween(x - 3, 234, x + 5, 229);
+      } else if (seed % 3 === 1) {
+        detail.fillStyle(0x34313a, 1);
+        detail.fillPoints([{ x, y: 248 }, { x: x + 4, y: 226 }, { x: x + 16, y: 220 }, { x: x + 24, y: 248 }], true);
+        detail.lineStyle(1, 0x6b625a, 0.8);
+        detail.lineBetween(x + 8, 233, x + 16, 228);
+      } else {
+        detail.lineStyle(2, 0x353b31, 0.95);
+        detail.lineBetween(x, 250, x - 12, 241);
+        detail.lineBetween(x - 12, 241, x - 25, 244);
+        detail.lineBetween(x + 2, 250, x + 12, 239);
+      }
+    }
+
+    // Les côtes du Nid encadrent une zone dégagée pour le futur combat.
+    const nest = this.add.graphics().setDepth(DEPTH.prop + 0.1);
+    nest.lineStyle(5, 0x30232b, 0.95);
+    for (let i = 0; i < 7; i += 1) {
+      const x = 4900 + i * 92;
+      nest.lineBetween(x, 250, x + (i % 2 ? -24 : 24), 170 + (i % 3) * 12);
+    }
+    nest.lineStyle(2, 0x71413b, 0.8);
+    nest.strokeEllipse(5200, 244, 300, 34);
+    nest.lineStyle(1, 0x9b4b3c, 0.45);
+    nest.strokeEllipse(5200, 244, 220, 20);
+  }
   private readInput(): PlayerInput {
     return {
       left: this.cursors.left.isDown || this.keyLeft.isDown || this.keyAltLeft.isDown,
