@@ -212,7 +212,11 @@ export class LabyrinthScene extends Phaser.Scene {
       const tilemap = this.make.tilemap({ key });
       const name = (tilemap.tilesets[0]?.name ?? `world_${String(number).padStart(2, '0')}_tileset`);
       const tileset = tilemap.addTilesetImage(name, tileTexture);
-      if (!tileset) return;
+      if (!tileset) {
+        console.warn(`[LabyrinthScene] Tileset introuvable pour ${key} (${tileTexture})`);
+        originX += segment.width;
+        return;
+      }
 
       const layerNames = tilemap.getTileLayerNames();
       for (const layerName of layerNames) {
