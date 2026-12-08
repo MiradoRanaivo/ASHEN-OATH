@@ -49,7 +49,7 @@ export class LabyrinthScene extends Phaser.Scene {
   private checkpointFeedbackUntil = 0;
   private worldIndex = 0;
   private collidingLayers: Phaser.Tilemaps.TilemapLayer[] = [];
-  private readonly segmentKeys = ['exploration', 'combat', 'transition', 'boss'] as const;
+  private readonly segmentKeys = ['exploration', 'combat', 'boss', 'transition'] as const;
 
   constructor() {
     super('LabyrinthScene');
@@ -211,11 +211,24 @@ export class LabyrinthScene extends Phaser.Scene {
         if (!layer) continue;
         layer.setDepth(segmentIndex === 0 ? -10 : -8);
 
-        if (layerName === 'Ground' || layerName === 'Ground_Main' || layerName === 'Hazards') {
+        if (layerName === 'Ground' || layerName === 'Ground_Main') {
+          // Respecte les propriétés Tiled : seuls les blocs marqués collides=true
+          // deviennent solides. Ne pas écraser ce réglage avec setCollisionByExclusion.
           layer.setCollisionByProperty({ collides: true });
-          if (layerName !== 'Hazards') {
-            layer.setCollisionByExclusion([-1]);
-          }
+          this.collidingLayers.push(layer);
+        } else if (layerName === 'Platforms') {
+          // Les plateformes du tileset sont one-way : le joueur atterrit dessus
+          // sans être bloqué lorsqu'il les traverse par-dessous ou par le côté.
+          layer.forEachTile((tile) => {
+            if (tile.index < 0) return;
+            const properties = tile.properties as { collides?: boolean; oneWay?: boolean };
+            if (!properties.collides) return;
+            if (properties.oneWay) {
+              tile.setCollision(false, false, true, false);
+            } else {
+              tile.setCollision(true, true, true, true);
+            }
+          });
           this.collidingLayers.push(layer);
         }
       }
