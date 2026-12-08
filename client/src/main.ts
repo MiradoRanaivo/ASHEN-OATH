@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GameScene } from './scenes/GameScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { WorldTwoScene } from './scenes/WorldTwoScene';
+import { LabyrinthScene } from './scenes/LabyrinthScene';
 import { PHYSICS, VIEW } from './config/GameConfig';
 import './styles.css';
 
@@ -24,7 +25,7 @@ const game = new Phaser.Game({
       debug: false,
     },
   },
-  scene: [PreloadScene, GameScene, WorldTwoScene],
+  scene: [PreloadScene, LabyrinthScene, GameScene, WorldTwoScene],
 });
 
 // Exposé uniquement en développement, pour les tests automatisés du navigateur.

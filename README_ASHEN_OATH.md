@@ -5,11 +5,10 @@
 > **Genre :** Soulslike / Action-RPG 2D\
 > **Perspective :** Side-scrolling (vue latérale)\
 > **Plateforme cible :** Navigateur Web\
-> **Technologies prévues :** Phaser 3, TypeScript, Vite, Node.js,
-> Express, PostgreSQL et Docker Compose\
-> **Statut :** Projet à initialiser --- les fonctionnalités décrites
-> ci-dessous sont des objectifs, pas des fonctionnalités déjà
-> implémentées.
+> **Technologies :** Phaser 3, TypeScript, Vite, Node.js, Express,
+> MySQL 8 et Docker Compose\
+> **Statut :** Prototype jouable en développement ; ce document décrit
+> le socle actuel et les fonctionnalités restant à réaliser.
 
 ------------------------------------------------------------------------
 
@@ -238,7 +237,7 @@ Ces noms et mécaniques sont des propositions de conception. Ils pourront
   API                     Node.js + Express       Comptes, progression et
                                                   sauvegardes distantes
 
-  Base de données         PostgreSQL              Données persistantes
+  Base de données         MySQL 8                  Sauvegardes persistantes
 
   Serveur Web             Nginx                   Distribution du jeu
                                                   compilé et proxy API
@@ -278,7 +277,7 @@ Navigateur
         └── Client API
               └── Nginx / API
                     └── Node.js + Express
-                          └── PostgreSQL
+                          └── MySQL 8
 ```
 
 ------------------------------------------------------------------------
@@ -505,7 +504,7 @@ ne masquent pas le gameplay.
 À commencer lorsque le MVP local est stable.
 
 -   [ ] Initialiser Express et TypeScript.
--   [ ] Configurer PostgreSQL.
+-   [ ] Configurer MySQL 8.
 -   [ ] Créer les tables utilisateurs et sauvegardes.
 -   [ ] Ajouter validation des entrées.
 -   [ ] Ajouter inscription et connexion.
@@ -528,7 +527,7 @@ l'API dans le client.
 -   [ ] Créer le Dockerfile du client.
 -   [ ] Créer la configuration Nginx.
 -   [ ] Créer le Dockerfile du serveur.
--   [ ] Configurer PostgreSQL.
+-   [ ] Configurer MySQL 8.
 -   [ ] Créer `docker-compose.yml`.
 -   [ ] Ajouter un healthcheck pour la base.
 -   [ ] Créer un volume persistant.
@@ -582,58 +581,46 @@ docker compose version
 
 ### Lancement en développement
 
-Après initialisation du client :
+L'API utilise la base MySQL du fichier Compose. Démarrer d'abord MySQL et
+l'API, puis lancer Vite :
 
 ``` bash
+docker compose up -d mysql api
+
 cd client
 npm install
 npm run dev
 ```
 
-Vite affiche l'adresse locale à ouvrir dans le navigateur. Le port exact
-dépend de sa configuration.
-
-Pour le serveur, après son initialisation :
-
-``` bash
-cd server
-npm install
-npm run dev
-```
-
-Les scripts `dev` doivent être définis dans les fichiers `package.json`
-correspondants.
+Ouvrir l'adresse affichée par Vite. Le proxy de développement envoie les
+requêtes `/api` vers l'API sur le port `3001`.
 
 ### Lancement avec Docker
 
-À la racine du projet, lorsque les Dockerfiles et `docker-compose.yml`
-sont prêts :
+Depuis la racine du projet :
 
 ``` bash
-# Construire les images
-docker compose build
+# Créer la configuration locale (une seule fois)
+cp .env.example .env
 
-# Démarrer les services
-docker compose up -d
+# Construire le client et l'API, puis démarrer MySQL 8
+docker compose up -d --build
 
 # Vérifier l'état des conteneurs
 docker compose ps
 
-# Consulter les journaux
-docker compose logs -f
+# Vérifier l'API et la connexion à MySQL
+curl http://localhost:3001/health
 
 # Arrêter les services sans supprimer les données
 docker compose down
 ```
 
-L'adresse locale prévue pour le jeu est :
+Le jeu est disponible sur :
 
 ``` text
 http://localhost:8080
 ```
-
-Cette adresse suppose que le service Nginx publie bien le port `8080`
-sur le port `80` du conteneur.
 
 Pour reconstruire après une modification du code :
 
@@ -641,32 +628,35 @@ Pour reconstruire après une modification du code :
 docker compose up -d --build
 ```
 
-Pour arrêter et supprimer les conteneurs et le réseau :
+Les données MySQL sont conservées dans le volume Docker `mysql_data`,
+même après `docker compose down`. Pour supprimer aussi les sauvegardes :
 
 ``` bash
-docker compose down
+docker compose down -v
 ```
 
-**Attention :** ne pas utiliser `docker compose down -v` sans vouloir
-supprimer les volumes, et donc potentiellement les données PostgreSQL.
+Cette dernière commande est destructive : elle efface toutes les
+sauvegardes des joueurs.
 
 ### Variables d'environnement
 
-Créer un fichier `.env` local à partir de `.env.example`.
-
-Exemple indicatif :
-
-``` env
-DB_PASSWORD=remplacer_par_un_secret_solide
-JWT_SECRET=remplacer_par_une_cle_longue_et_aleatoire
-```
+Configurer les variables MySQL et les ports dans `.env` à partir de
+`.env.example`. Les valeurs proposées conviennent uniquement au
+développement local ; remplacer les mots de passe avant tout déploiement.
 
 -   Ne jamais envoyer le fichier `.env` sur Git.
 -   Ne pas utiliser les valeurs d'exemple en production.
--   Ne pas intégrer `JWT_SECRET` ou le mot de passe PostgreSQL dans le
-    code client.
--   Prévoir une procédure de sauvegarde et de restauration de
-    PostgreSQL.
+-   Le jeu crée automatiquement un profil anonyme par navigateur. Son
+    jeton reste côté client ; l'API ne reçoit jamais de mot de passe.
+-   Si l'API est indisponible, la progression reste conservée dans le
+    navigateur. Elle est envoyée au serveur au prochain chargement ou à
+    la prochaine sauvegarde réussie.
+-   Les sanctuaires activables sauvegardent le monde, le point de
+    réapparition et la progression. Une chute ramène au dernier
+    sanctuaire activé et restaure les PV et l'endurance.
+-   Le script `server/sql/init.sql` crée les tables lors de la première
+    initialisation du volume MySQL. Il n'est pas rejoué sur un volume
+    existant.
 
 ------------------------------------------------------------------------
 
@@ -691,7 +681,7 @@ JWT_SECRET=remplacer_par_une_cle_longue_et_aleatoire
 -   [ ] L'API valide les données reçues.
 -   [ ] Les routes protégées refusent les utilisateurs non autorisés.
 -   [ ] Les secrets ne sont pas présents dans le bundle client.
--   [ ] PostgreSQL conserve les données après redémarrage.
+-   [ ] MySQL conserve les données après redémarrage.
 -   [ ] Les conteneurs disposent de journaux exploitables.
 -   [ ] Le jeu reste accessible si l'API est indisponible, dans les
     limites du mode local.
@@ -779,7 +769,7 @@ Ne pas fusionner une fonctionnalité non testée dans `main`.
   P1         Mort et sanctuaire                Boucle Soulslike
   P1         Première région                   Niveau exploratoire
   P1         HUD et inventaire                 Interface utilisable
-  P2         API et PostgreSQL                 Comptes et sauvegardes distantes
+  P2         API et MySQL                       Comptes et sauvegardes distantes
   P2         Docker de production              Déploiement reproductible
   P3         Régions et boss supplémentaires   Campagne étendue
   P3         PNJ, quêtes et secrets            Contenu enrichi
@@ -824,7 +814,7 @@ Une tâche n'est terminée que lorsque :
 -   Vite : https://vite.dev/guide/
 -   Node.js : https://nodejs.org/
 -   Express : https://expressjs.com/
--   PostgreSQL : https://www.postgresql.org/docs/
+-   MySQL : https://dev.mysql.com/doc/
 -   Docker : https://docs.docker.com/
 -   Docker Compose : https://docs.docker.com/compose/
 -   Tiled : https://www.mapeditor.org/
