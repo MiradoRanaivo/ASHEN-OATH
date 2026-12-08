@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="896" viewBox="0 0 1024 896">
+<defs><linearGradient id="kelp" x2="0" y2="1"><stop stop-color="#386b68"/><stop offset="1" stop-color="#101a28"/></linearGradient></defs>
+<g shape-rendering="crispEdges">
+<path fill="#090d19" opacity=".6" d="M0 896V680l38-35 25 35v216zm930 0V710l42-48 52 48v186z"/>
+<g fill="url(#kelp)" opacity=".9"><path d="M40 896q-22-170 12-290 20-72 8-130 42 65 23 143-18 82 9 277zM92 896q-10-120 30-210 22-50 8-104 46 52 23 115-27 72-12 199zM850 896q20-160-8-260-18-68 4-124-48 58-30 130 19 78-4 254zM910 896q18-118-18-200-20-48-4-98-46 48-24 110 22 70 8 188z"/></g>
+<g fill="#182b39"><path d="M0 850h110v46H0zM780 852h244v44H780z"/></g>
+<g fill="#5a4770" opacity=".8"><path d="M0 780l60-28 52 32 34 112H0zM820 790l68-40 55 32 81 114H820z"/></g>
+<g fill="#8b6c9e" opacity=".45"><path d="M22 822h22v7H22zM70 850h18v6H70zM900 825h24v7h-24zM970 850h20v6h-20z"/></g>
+<g fill="#80ded6" opacity=".65"><circle cx="170" cy="760" r="3"/><circle cx="190" cy="720" r="2"/><circle cx="740" cy="790" r="3"/><circle cx="760" cy="750" r="2"/><circle cx="560" cy="820" r="2"/></g>
+</g></svg>
