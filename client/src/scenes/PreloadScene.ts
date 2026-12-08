@@ -77,6 +77,14 @@ export class PreloadScene extends Phaser.Scene {
       const number = index + 1;
       const base = `assets/worlds/${world}`;
       this.load.image(`labyrinth-tiles-${number}`, `${base}/tilesets/terrain_tileset_32x32.png`);
+
+      // Le monde 3 possède trois véritables couches de décor en parallaxe.
+      // Elles sont chargées ici, puis activées uniquement dans ce monde.
+      if (number === 3) {
+        this.load.image('sunken-depths-bg-far', `${base}/backgrounds/layer_1_far.png`);
+        this.load.image('sunken-depths-bg-middle', `${base}/backgrounds/layer_2_middle.png`);
+        this.load.image('sunken-depths-bg-near', `${base}/backgrounds/layer_3_near.png`);
+      }
       this.load.json(`labyrinth-tileset-${number}`, `${base}/tilesets/terrain_tileset.tsx.json`);
       this.load.tilemapTiledJSON(`labyrinth-${number}-exploration`, `${base}/metadata/exploration_map.json`);
       this.load.tilemapTiledJSON(`labyrinth-${number}-combat`, `${base}/metadata/combat_map.json`);
