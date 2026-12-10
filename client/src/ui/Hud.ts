@@ -11,6 +11,7 @@ export class Hud {
   private readonly riposteLabel: Phaser.GameObjects.Text;
   private readonly bossBars: Phaser.GameObjects.Graphics;
   private readonly bossName: Phaser.GameObjects.Text;
+  private readonly bossLabel: string;
   private lastHp = -1;
   private lastStamina = -1;
   private currentRegion = '';
@@ -18,8 +19,9 @@ export class Hud {
   private bossRatio = -1;
   private readonly regionLabel: Phaser.GameObjects.Text;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, bossLabel = 'ROI SQUELETTE DÉCHU') {
     this.scene = scene;
+    this.bossLabel = bossLabel;
 
     scene.add.text(12, 9, 'ASHEN OATH', {
       fontFamily: 'Georgia, serif',
@@ -34,7 +36,6 @@ export class Hud {
     }).setScrollFactor(0).setDepth(DEPTH.hud);
 
     this.bars = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.hud);
-
     this.riposteLabel = scene.add.text(VIEW.width / 2, 252, 'RIPOSTE', {
       fontFamily: 'Georgia, serif',
       fontSize: '6px',
@@ -53,7 +54,6 @@ export class Hud {
       fontSize: '9px',
       color: '#d8c8ad',
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(DEPTH.hud);
-
     this.draw(PLAYER.maxHp, PLAYER.maxStamina);
   }
 
@@ -62,16 +62,14 @@ export class Hud {
       this.draw(hp, stamina);
     }
     this.riposteLabel.setVisible(riposteReady);
-
     if (bossHp !== undefined && bossMaxHp !== undefined && bossDistance !== undefined) {
       this.bossVisible = bossDistance <= BOSS_AI.detectRange && bossHp > 0;
       this.bossRatio = Phaser.Math.Clamp(bossHp / bossMaxHp, 0, 1);
-      this.bossName.setText(this.bossVisible ? 'ROI SQUELETTE DÉCHU' : '');
+      this.bossName.setText(this.bossVisible ? this.bossLabel : '');
     } else {
       this.bossVisible = false;
       this.bossName.setText('');
     }
-
     this.bossBars.clear();
     if (this.bossVisible) {
       this.bossBars.fillStyle(COLORS.hpLoss, 1);
@@ -91,22 +89,18 @@ export class Hud {
   private draw(hp: number, stamina: number): void {
     this.lastHp = hp;
     this.lastStamina = stamina;
-
     const x = 12;
     const width = 88;
     const hpRatio = Phaser.Math.Clamp(hp / PLAYER.maxHp, 0, 1);
     const staminaRatio = Phaser.Math.Clamp(stamina / PLAYER.maxStamina, 0, 1);
-
     this.bars.clear();
     this.bars.fillStyle(COLORS.hudFrame, 0.85);
     this.bars.fillRect(x - 1, 29, width + 2, 6);
     this.bars.fillRect(x - 1, 37, width + 2, 4);
-
     this.bars.fillStyle(COLORS.hpLoss, 1);
     this.bars.fillRect(x, 30, width, 4);
     this.bars.fillStyle(COLORS.hp, 1);
     this.bars.fillRect(x, 30, width * hpRatio, 4);
-
     this.bars.fillStyle(COLORS.staminaLoss, 1);
     this.bars.fillRect(x, 38, width, 2);
     this.bars.fillStyle(COLORS.stamina, 1);
