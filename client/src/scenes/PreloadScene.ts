@@ -83,6 +83,7 @@ export class PreloadScene extends Phaser.Scene {
     }
 
     this.status.setText('PRÊT');
-    this.scene.start('WorldTwoScene');
+    // Le Monde 2 reste désactivé tant que sa reconstruction n'est pas validée.
+    this.scene.start('GameScene');
   }
 }
