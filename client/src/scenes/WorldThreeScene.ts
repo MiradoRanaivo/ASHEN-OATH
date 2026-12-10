@@ -75,7 +75,7 @@ export class WorldThreeScene extends Phaser.Scene {
     }
 
     this.boss = new FallenWarden(this, WARDEN_SPAWN.x, WARDEN_SPAWN.y);
-    this.physics.add.collider(this.boss, this.groundLayers);
+    for (const layer of this.groundLayers) this.physics.add.collider(this.boss, layer);
     this.physics.add.collider(this.player, this.boss, undefined, () => !this.player.isDodging);
 
     this.gate = this.add.rectangle(ARENA_X + 320, 320, 12, 128, 0x2a111b, 0.96)
@@ -145,7 +145,7 @@ export class WorldThreeScene extends Phaser.Scene {
       ['w3-bg-near', 0.75, -8],
     ] as const;
     for (const [key, factor, depth] of layers) {
-      this.add.tileSprite(0, 0, VIEW.width, VIEW.height, key)
+      this.add.tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, key)
         .setOrigin(0).setScrollFactor(factor).setDepth(depth);
     }
     this.add.rectangle(0, 0, VIEW.width, VIEW.height, 0x160914, 0.16)
