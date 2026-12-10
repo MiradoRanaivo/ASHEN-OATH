@@ -4,8 +4,8 @@ import { registerAnimations } from '../data/Animations';
 import { COLORS, VIEW } from '../config/GameConfig';
 
 /**
- * Charge toutes les ressources puis démarre la scène de jeu.
- * Affiche une barre de progression et signale les fichiers manquants.
+ * Charge les ressources communes puis laisse WorldThreeScene charger
+ * ses cartes, ses décors et le boss du Monde 3.
  */
 export class PreloadScene extends Phaser.Scene {
   private readonly missing: string[] = [];
@@ -48,9 +48,7 @@ export class PreloadScene extends Phaser.Scene {
       this.missing.push(file.src.split('/').pop() ?? file.key);
     });
 
-    for (const image of IMAGE_ASSETS) {
-      this.load.image(image.key, image.path);
-    }
+    for (const image of IMAGE_ASSETS) this.load.image(image.key, image.path);
     for (const sheet of SHEET_ASSETS) {
       this.load.spritesheet(sheet.key, sheet.path, {
         frameWidth: sheet.frameWidth,
@@ -68,22 +66,17 @@ export class PreloadScene extends Phaser.Scene {
       'assets/world2/atlases/undead-objects.png',
       'assets/world2/atlases/undead-objects.json',
     );
-
     this.load.json('world2-animation-config', 'assets/world2/animations/animations.json');
     this.load.json('world2-collision-config', 'assets/world2/collisions.json');
   }
 
   create(): void {
     registerAnimations(this);
-
     if (this.missing.length > 0) {
-      this.status.setText(`RESSOURCES MANQUANTES : ${this.missing.join(', ')}`).setColor('#c96b6b');
-      this.time.delayedCall(2800, () => this.scene.start('GameScene'));
-      return;
+      this.status.setText(`RESSOURCES COMMUNES MANQUANTES : ${this.missing.join(', ')}`).setColor('#c96b6b');
+    } else {
+      this.status.setText('MONDE 3 — THE SUNKEN DEPTHS').setColor('#d8c8ad');
     }
-
-    this.status.setText('PRÊT');
-    // Le Monde 2 reste désactivé tant que sa reconstruction n'est pas validée.
-    this.scene.start('GameScene');
+    this.scene.start('WorldThreeScene');
   }
 }
