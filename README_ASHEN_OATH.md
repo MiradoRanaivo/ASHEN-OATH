@@ -7,9 +7,9 @@
 > **Plateforme cible :** Navigateur Web\
 > **Technologies prévues :** Phaser 3, TypeScript, Vite, Node.js,
 > Express, PostgreSQL et Docker Compose\
-> **Statut :** Projet à initialiser --- les fonctionnalités décrites
-> ci-dessous sont des objectifs, pas des fonctionnalités déjà
-> implémentées.
+> **Statut :** Prototype jouable en cours de développement. Les
+> fonctionnalités décrites ci-dessous constituent le périmètre cible ;
+> elles ne sont pas toutes implémentées.
 
 ------------------------------------------------------------------------
 
@@ -502,18 +502,17 @@ ne masquent pas le gameplay.
 
 ### Phase 10 --- API et sauvegardes distantes
 
-À commencer lorsque le MVP local est stable.
+La sauvegarde distante du prototype utilise un profil unique sans
+authentification ; les comptes restent à ajouter avant tout déploiement.
 
--   [ ] Initialiser Express et TypeScript.
--   [ ] Configurer PostgreSQL.
--   [ ] Créer les tables utilisateurs et sauvegardes.
--   [ ] Ajouter validation des entrées.
+-   [x] Initialiser l'API Express et configurer PostgreSQL.
+-   [x] Créer la table des sauvegardes et valider les sanctuaires connus.
+-   [x] Créer les routes de sauvegarde et de chargement.
 -   [ ] Ajouter inscription et connexion.
 -   [ ] Hacher les mots de passe avec un algorithme adapté, par exemple
     Argon2id.
 -   [ ] Mettre en place une authentification sécurisée.
--   [ ] Créer les routes de sauvegarde et de chargement.
--   [ ] Valider les données reçues côté serveur.
+-   [x] Valider les données reçues côté serveur.
 -   [ ] Gérer les erreurs et les conflits de sauvegarde.
 -   [ ] Tester les accès non autorisés.
 
@@ -525,14 +524,9 @@ l'API dans le client.
 
 ### Phase 11 --- Dockerisation
 
--   [ ] Créer le Dockerfile du client.
--   [ ] Créer la configuration Nginx.
--   [ ] Créer le Dockerfile du serveur.
--   [ ] Configurer PostgreSQL.
--   [ ] Créer `docker-compose.yml`.
--   [ ] Ajouter un healthcheck pour la base.
--   [ ] Créer un volume persistant.
--   [ ] Configurer les variables d'environnement.
+-   [x] Créer le Dockerfile du client, celui du serveur et Nginx.
+-   [x] Configurer PostgreSQL, son healthcheck et son volume persistant.
+-   [x] Créer `docker-compose.yml` et les variables d'environnement.
 -   [ ] Construire les images.
 -   [ ] Lancer les conteneurs.
 -   [ ] Tester l'accès au jeu et à l'API.
@@ -580,75 +574,45 @@ docker --version
 docker compose version
 ```
 
-### Lancement en développement
+### Lancement en développement local
 
-Après initialisation du client :
+Sans API, la sauvegarde locale du navigateur permet de jouer hors ligne.
+Pour tester la synchronisation, démarrer PostgreSQL et l'API avec Docker,
+puis le client :
 
 ``` bash
+docker compose up -d db api
 cd client
 npm install
 npm run dev
 ```
 
-Vite affiche l'adresse locale à ouvrir dans le navigateur. Le port exact
-dépend de sa configuration.
-
-Pour le serveur, après son initialisation :
-
-``` bash
-cd server
-npm install
-npm run dev
-```
-
-Les scripts `dev` doivent être définis dans les fichiers `package.json`
-correspondants.
+Vite affiche l'adresse locale à ouvrir dans le navigateur. Le proxy Vite
+transmet les requêtes `/api` à l'API locale sur le port `3000`.
 
 ### Lancement avec Docker
 
-À la racine du projet, lorsque les Dockerfiles et `docker-compose.yml`
-sont prêts :
+Depuis la racine du dépôt :
 
 ``` bash
-# Construire les images
-docker compose build
-
-# Démarrer les services
-docker compose up -d
-
-# Vérifier l'état des conteneurs
+cp .env.example .env
+# Remplacer POSTGRES_PASSWORD par un secret local
+docker compose up --build -d
 docker compose ps
-
-# Consulter les journaux
-docker compose logs -f
-
-# Arrêter les services sans supprimer les données
-docker compose down
 ```
 
-L'adresse locale prévue pour le jeu est :
+Ouvrir <http://localhost:8080>. Chaque sanctuaire s'active avec **E** ou
+**F** : il restaure les PV/endurance, enregistre le point de réapparition
+et réinitialise les ennemis. À la mort, le joueur revient au dernier
+sanctuaire enregistré. Les sauvegardes sont stockées dans PostgreSQL et
+en copie locale ; si l'API est indisponible, le jeu continue hors ligne.
 
-``` text
-http://localhost:8080
-```
+`docker compose down` conserve le volume PostgreSQL. La commande
+`docker compose down -v` supprime aussi ce volume et efface les sauvegardes. Le profil
+`local-player` n'est pas authentifié : cette API est réservée au
+développement local, pas à une exposition publique.
 
-Cette adresse suppose que le service Nginx publie bien le port `8080`
-sur le port `80` du conteneur.
-
-Pour reconstruire après une modification du code :
-
-``` bash
-docker compose up -d --build
-```
-
-Pour arrêter et supprimer les conteneurs et le réseau :
-
-``` bash
-docker compose down
-```
-
-**Attention :** ne pas utiliser `docker compose down -v` sans vouloir
-supprimer les volumes, et donc potentiellement les données PostgreSQL.
+Lancer les tests de validation de l'API avec `cd server && npm test`.
 
 ### Variables d'environnement
 
@@ -657,14 +621,14 @@ Créer un fichier `.env` local à partir de `.env.example`.
 Exemple indicatif :
 
 ``` env
-DB_PASSWORD=remplacer_par_un_secret_solide
-JWT_SECRET=remplacer_par_une_cle_longue_et_aleatoire
+POSTGRES_PASSWORD=remplacer_par_un_secret_local
+API_PORT=3000
+WEB_PORT=8080
 ```
 
 -   Ne jamais envoyer le fichier `.env` sur Git.
 -   Ne pas utiliser les valeurs d'exemple en production.
--   Ne pas intégrer `JWT_SECRET` ou le mot de passe PostgreSQL dans le
-    code client.
+-   Ne pas intégrer le mot de passe PostgreSQL dans le code client.
 -   Prévoir une procédure de sauvegarde et de restauration de
     PostgreSQL.
 

@@ -17,6 +17,7 @@ export class Hud {
   private bossVisible = false;
   private bossRatio = -1;
   private readonly regionLabel: Phaser.GameObjects.Text;
+  private readonly checkpointLabel: Phaser.GameObjects.Text;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -32,6 +33,12 @@ export class Hud {
       fontSize: '5px',
       color: '#8f8178',
     }).setScrollFactor(0).setDepth(DEPTH.hud);
+
+    this.checkpointLabel = scene.add.text(VIEW.width - 12, 9, '', {
+      fontFamily: 'Georgia, serif',
+      fontSize: '5px',
+      color: '#d8c8ad',
+    }).setOrigin(1, 0).setScrollFactor(0).setDepth(DEPTH.hud);
 
     this.bars = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.hud);
 
@@ -86,6 +93,10 @@ export class Hud {
       this.currentRegion = name;
       this.regionLabel.setText(name.toLocaleUpperCase('fr-FR'));
     }
+  }
+
+  setCheckpointStatus(message: string): void {
+    this.checkpointLabel.setText(message);
   }
 
   private draw(hp: number, stamina: number): void {

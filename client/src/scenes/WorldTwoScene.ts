@@ -2,13 +2,13 @@ import Phaser from 'phaser';
 import { COLORS, DEPTH, VIEW } from '../config/GameConfig';
 import { Player, type PlayerInput } from '../entities/Player';
 import { Hud } from '../ui/Hud';
-
-const SPAWN_POINT = { x: 60, y: VIEW.groundY };
+import { SanctuarySystem } from '../systems/SanctuarySystem';
 
 export class WorldTwoScene extends Phaser.Scene {
   private player!: Player;
   private platformGroup!: Phaser.Physics.Arcade.StaticGroup;
   private hud!: Hud;
+  private sanctuaries!: SanctuarySystem;
 
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private keyLeft!: Phaser.Input.Keyboard.Key;
@@ -48,10 +48,14 @@ export class WorldTwoScene extends Phaser.Scene {
     this.createBackdrop();
     this.createPlatforms();
 
-    this.player = new Player(this, SPAWN_POINT.x, SPAWN_POINT.y);
+    const startingCheckpoint = SanctuarySystem.startingCheckpoint();
+    this.player = new Player(this, startingCheckpoint.x, startingCheckpoint.y);
     this.physics.add.collider(this.player, this.platformGroup);
 
     this.hud = new Hud(this);
+    this.sanctuaries = new SanctuarySystem(this, this.player, this.hud, (checkpoint) => {
+      this.player.respawn(checkpoint.x, checkpoint.y);
+    });
     this.hud.setRegion('Terres maudites');
     this.bindInput();
 
@@ -63,6 +67,7 @@ export class WorldTwoScene extends Phaser.Scene {
   update(_time: number, deltaMs: number): void {
     const delta = Math.min(deltaMs, 50);
     this.player.updatePlayer(this.readInput(), delta);
+    this.sanctuaries.update();
     this.hud.update(this.player.hp, this.player.stamina, this.player.riposteReady);
   }
 

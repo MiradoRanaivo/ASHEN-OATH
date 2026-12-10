@@ -5,6 +5,7 @@ import { Enemy, type EnemySpawn } from '../entities/Enemy';
 import { Player, type PlayerInput } from '../entities/Player';
 import { Hud } from '../ui/Hud';
 import { Boss } from '../entities/Boss';
+import { SanctuarySystem } from '../systems/SanctuarySystem';
 
 interface PlatformDef {
   readonly x: number;
@@ -40,8 +41,6 @@ const ENEMIES: readonly EnemySpawn[] = [
   { kind: 'demon', x: 1320, y: 250, patrolMin: 1240, patrolMax: 1360 },
 ];
 
-const SPAWN_POINT = { x: 60, y: VIEW.groundY };
-
 export class GameScene extends Phaser.Scene {
   private player!: Player;
   private enemies: Enemy[] = [];
@@ -59,6 +58,7 @@ export class GameScene extends Phaser.Scene {
   private bossArenaGate!: Phaser.GameObjects.Rectangle;
   private bossArenaGateBody!: Phaser.Physics.Arcade.StaticBody;
   private bossArenaGateVisible = false;
+  private sanctuaries!: SanctuarySystem;
 
   private keyLeft!: Phaser.Input.Keyboard.Key;
   private keyRight!: Phaser.Input.Keyboard.Key;
@@ -84,12 +84,18 @@ export class GameScene extends Phaser.Scene {
     this.createPlatforms();
     this.createBossArena();
 
-    this.player = new Player(this, SPAWN_POINT.x, SPAWN_POINT.y);
+    const startingCheckpoint = SanctuarySystem.startingCheckpoint();
+    this.player = new Player(this, startingCheckpoint.x, startingCheckpoint.y);
     this.physics.add.collider(this.player, this.platformGroup);
 
     this.createEnemies();
 
     this.hud = new Hud(this);
+    this.sanctuaries = new SanctuarySystem(this, this.player, this.hud, (checkpoint) => {
+      this.player.respawn(checkpoint.x, checkpoint.y);
+      for (const enemy of this.enemies) enemy.reset();
+      this.boss.reset();
+    });
     this.createDeathOverlay();
     this.bindInput();
 
@@ -124,6 +130,7 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, deltaMs: number): void {
     const delta = Math.min(deltaMs, 50);
     this.player.updatePlayer(this.readInput(), delta);
+    this.sanctuaries.update();
 
     for (const enemy of this.enemies) {
       enemy.updateEnemy(this.player, delta);
@@ -432,7 +439,8 @@ export class GameScene extends Phaser.Scene {
 
     this.time.delayedCall(PLAYER.respawnDelayMs, () => {
       this.deathOverlay.setVisible(false);
-      this.player.respawn(SPAWN_POINT.x, SPAWN_POINT.y);
+      const checkpoint = SanctuarySystem.startingCheckpoint();
+      this.player.respawn(checkpoint.x, checkpoint.y);
       for (const enemy of this.enemies) {
         enemy.reset();
       }
